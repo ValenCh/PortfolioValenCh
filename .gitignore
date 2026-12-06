@@ -45,3 +45,13 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 .runtimeconfig.json
+.ssr/
+
+# Claude
+redisenio
+Diseño
+Proyectos
+auditoria
+.Claude
+.agents
+
