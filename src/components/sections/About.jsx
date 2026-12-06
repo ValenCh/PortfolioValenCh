@@ -1,77 +1,51 @@
-import { motion } from 'framer-motion';
-import { usePortfolioData } from '../../data/portfolioData';
-import SectionTitle from '../ui/SectionTitle';
+import { about, hero, personal } from '../../data/portfolioData';
+import { useLanguage } from '../../context/LanguageContext';
+import Statue from '../about/Statue';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import Reveal from '../ui/Reveal';
 import styles from './About.module.css';
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.97 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: 'spring', stiffness: 90, damping: 22, delay: i * 0.07 },
-  }),
-};
-
-export default function About() {
-  const { personal, stats, ui } = usePortfolioData();
-
+export default function About({ onOpenProject }) {
+  const { t } = useLanguage();
+  const [lead, accent] = t(about.title);
   return (
-    <section id="about" className={`section ${styles.about}`}>
-      <div className={styles.bentoGrid}>
-        <motion.div
-          className={`${styles.bentoBlock} ${styles.blockBio}`}
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 90, damping: 22 }}
-        >
-          <SectionTitle tag={ui.about.tag} title={ui.about.title} />
-          {personal.bio.map((paragraph, i) => (
-            <motion.p
-              key={paragraph.slice(0, 40)}
-              className={styles.bio}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 90, damping: 22, delay: i * 0.1 }}
-            >
-              {paragraph}
-            </motion.p>
-          ))}
-          <motion.div
-            className={styles.location}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            {personal.location}
-          </motion.div>
-        </motion.div>
+    <section id="sobre-mi" className={`section ${styles.about}`} aria-labelledby="about-title">
+      <div className={styles.text}>
+        <Reveal>
+          <span className="section-tag">{t(about.tag)}</span>
+          <h2 id="about-title" className={styles.title}>
+            {lead} <span className="accent">{accent}</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={0.08} className={styles.copy}>
+          <p className={styles.lead}>{t(about.lead)}</p>
+          <p className={styles.body}>{t(about.body)}</p>
+        </Reveal>
+        <Reveal delay={0.14} className={styles.ctas}>
+          <Button to="experiencia">
+            {t(about.ctaMore)} <Icon name="arrowRight" size={16} />
+          </Button>
+          <Button to="proyectos" variant="secondary">
+            {t(about.ctaProjects)}
+          </Button>
+        </Reveal>
+        <Reveal delay={0.2} as="ul" className={styles.meta}>
+          {personal.available && (
+            <li>
+              <span className={styles.ok} aria-hidden="true" />
+              {t(hero.available)}
+            </li>
+          )}
+          <li>
+            <Icon name="pin" size={15} className="accent" />
+            {t(personal.location)}
+          </li>
+        </Reveal>
+      </div>
 
-        <div className={styles.statsGrid}>
-          {stats.map((s, i) => (
-            <motion.div
-              key={s.id}
-              className={`${styles.bentoBlock} ${styles.statCard}`}
-              custom={i}
-              variants={cardVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              <div className={styles.statInner}>
-                <div className={styles.statNum}>{s.value}</div>
-                <div className={styles.statLabel}>{s.label}</div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+      <div className={styles.visual}>
+        <Statue onOpenProject={onOpenProject} />
       </div>
     </section>
   );
