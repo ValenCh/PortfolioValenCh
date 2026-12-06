@@ -1,46 +1,36 @@
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.7rem 1.5rem;
-  border-radius: var(--radius-md);
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--r-full);
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--fs-label-lg);
   font-weight: 500;
-  text-decoration: none;
-  border: none;
-  cursor: pointer;
-  transition: all 0.25s var(--transition-spring);
+  line-height: 20px;
   white-space: nowrap;
-  letter-spacing: -0.01em;
+  transition:
+    transform var(--dur-state) var(--ease-state),
+    background-color var(--dur-state) var(--ease-state),
+    border-color var(--dur-state) var(--ease-state),
+    color var(--dur-state) var(--ease-state);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+.btn svg { transition: transform var(--dur-state) var(--ease-state); }
+
+.md { padding: 12px 24px; min-height: 44px; }
+.sm { padding: 8px 20px; min-height: 38px; }
+
+.primary { background: var(--primary); color: var(--on-primary); }
+.secondary {
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface);
 }
 
-/* ── Primary — ámbar cálido ── */
-.primary {
-  background: var(--brand-warm);
-  color: #1a1712;
-}
-.primary:hover:not(.disabled) {
-  background: #f7d9ab;
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(243, 200, 146, 0.22);
-}
-
-/* ── Outline — borde finísimo ── */
-.outline {
-  background: transparent;
-  color: var(--text2);
-  border: 1px solid var(--border-premium);
-}
-.outline:hover:not(.disabled) {
-  border-color: var(--border-premium-hover);
-  color: var(--text);
-  background: rgba(243, 200, 146, 0.04);
-}
-
-/* ── Disabled ── */
-.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  pointer-events: none;
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover { background: #f5d6ab; }
+  .primary:hover svg { transform: translateX(3px); }
+  .secondary:hover { border-color: var(--primary); color: var(--primary); }
 }
