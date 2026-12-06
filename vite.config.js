@@ -1,20 +1,14 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  build: {
-    target: 'es2020',
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('framer-motion')) return 'vendor-motion'
-            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react'
-          }
-        },
-      },
-    },
+  define: {
+    'import.meta.env.VITE_BUILD_YEAR': JSON.stringify(String(new Date().getFullYear())),
   },
-})
+  build: {
+    sourcemap: false,
+    // El chunk de three.js se carga diferido y solo para la estatua.
+    chunkSizeWarningLimit: 700,
+  },
+});
