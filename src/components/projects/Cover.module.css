@@ -1,0 +1,134 @@
+.cover {
+  --rx: 0deg;
+  --ry: 0deg;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  height: 100%;
+  min-height: 220px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 50% 60%, var(--glow) 0%, rgba(29, 29, 35, 0) 70%),
+    var(--surface-high);
+  border: 1px solid var(--outline-variant);
+  perspective: 1200px;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 240ms var(--ease-surface);
+}
+.cover figure { position: absolute; margin: 0; }
+.cover img { width: 100%; height: auto; }
+
+/* Teléfonos */
+.phone {
+  border-radius: 22px;
+  padding: 5px;
+  background: #0b0b0e;
+  border: 1px solid #3a3a42;
+  box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  transition: transform 240ms var(--ease-surface);
+}
+.phone img { border-radius: 17px; }
+
+.phones .front {
+  width: 38%;
+  max-width: 200px;
+  left: 50%;
+  top: 9%;
+  transform: translateX(-78%) translate3d(calc(var(--px) * 14px), calc(var(--py) * 10px), 40px);
+}
+.phones .back {
+  width: 34%;
+  max-width: 180px;
+  left: 50%;
+  top: 15%;
+  transform: translateX(8%) translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0) rotate(4deg);
+  opacity: 0.92;
+}
+
+/* Navegador + teléfono */
+.browser {
+  left: 7%;
+  top: 9%;
+  width: 82%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0b0b0e;
+  border: 1px solid #3a3a42;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  transform: translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0);
+  transition: transform 240ms var(--ease-surface);
+}
+.bar {
+  display: flex;
+  gap: 5px;
+  padding: 7px 10px;
+  background: #18181d;
+  border-bottom: 1px solid #2a2a31;
+}
+.bar i { width: 7px; height: 7px; border-radius: 50%; background: #3a3a42; }
+.overlay {
+  width: 23%;
+  max-width: 128px;
+  right: 5%;
+  bottom: -14%;
+  border-radius: 18px;
+  transform: translate3d(calc(var(--px) * 16px), calc(var(--py) * 12px), 60px);
+}
+.overlay img { border-radius: 14px; }
+
+/* Proyecto en desarrollo: capturas desenfocadas bajo un candado. */
+.locked .scene {
+  filter: blur(6px) saturate(0.8) brightness(0.85);
+  transform: scale(1.03);
+}
+.lock {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(16, 16, 20, 0.55) 0%, rgba(16, 16, 20, 0.35) 100%);
+}
+.lockIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: rgba(16, 16, 20, 0.75);
+  border: 1px solid rgba(239, 201, 149, 0.45);
+  box-shadow: 0 0 28px rgba(239, 201, 149, 0.25);
+}
+.lockLabel {
+  border-radius: var(--r-full);
+  padding: 5px 14px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-label);
+  font-size: var(--fs-label-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lockNote {
+  max-width: 30ch;
+  font-size: var(--fs-body-sm);
+  line-height: 1.5;
+  color: var(--on-surface);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}
+@media (max-width: 560px) {
+  .lockNote { display: none; }
+}

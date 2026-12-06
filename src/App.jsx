@@ -1,77 +1,95 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { LanguageProvider } from './context/LanguageContext';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { SoundProvider } from './hooks/useSoundEffects';
+import { ui } from './data/portfolioData';
+import { startSmoothScroll, revealOnScroll, ScrollTrigger } from './lib/motion';
 import BackgroundCanvas from './components/ui/BackgroundCanvas';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Hero from './components/sections/Hero';
 import About from './components/sections/About';
-import Experience from './components/sections/Experience';
-import Education from './components/sections/Education';
-import Skills from './components/sections/Skills';
 import Projects from './components/sections/Projects';
+import Experience from './components/sections/Experience';
+import Skills from './components/sections/Skills';
 import Contact from './components/sections/Contact';
+import CaseStudy from './components/projects/CaseStudy';
+import { getProject } from './data/projects';
+import { showProjectInCarousel } from './lib/showProject';
 
-const CommandPalette = lazy(() => import('./components/ui/CommandPalette'));
+const CommandPalette = lazy(() => import('./components/command/CommandPalette'));
 
-function AppContent() {
-  const [selectedSkill, setSelectedSkill] = useState(null);
+function Shell() {
+  const { t, language } = useLanguage();
+  const [caseSlug, setCaseSlug] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const main = useRef(null);
 
+  const openProject = useCallback((slug) => {
+    if (getProject(slug)?.locked) {
+      // En desarrollo: sin caso de estudio, se muestra su lámina con el candado.
+      setCaseSlug(null);
+      showProjectInCarousel(slug);
+    } else {
+      setCaseSlug(slug);
+    }
+  }, []);
+  const closeProject = useCallback(() => setCaseSlug(null), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+
+  // Scroll suave + revelados (solo en el cliente).
   useEffect(() => {
-    if (paletteOpen) setPaletteLoaded(true);
-  }, [paletteOpen]);
+    const stop = startSmoothScroll();
+    revealOnScroll(main.current);
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
+    return () => {
+      stop();
+      window.removeEventListener('load', refresh);
+    };
+  }, []);
 
-  // Atajo global Cmd/Ctrl+K: vive acá (siempre montado, componente liviano)
-  // en vez de dentro de CommandPalette, que ahora se carga de forma perezosa.
+  // El cambio de idioma altera el alto de los textos: recalcula los disparadores.
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [language]);
+
+  // Atajo global Ctrl/⌘ + K.
   useEffect(() => {
     function onKeyDown(e) {
-      const isK = e.key === 'k' || e.key === 'K';
-      if ((e.metaKey || e.ctrlKey) && isK) {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        setPaletteOpen((prev) => !prev);
+        setPaletteOpen((open) => !open);
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  function handleSelectSkill(skillName) {
-    setSelectedSkill((prev) => (prev === skillName ? null : skillName));
-  }
-
   return (
     <>
+      <a href="#main" className="skip-link">
+        {t(ui.skip)}
+      </a>
       <BackgroundCanvas />
-      <Navbar onOpenPalette={() => setPaletteOpen(true)} />
+      <div className="ambient" id="top">
+        <Navbar onOpenPalette={() => setPaletteOpen(true)} />
+        <main id="main" ref={main} tabIndex={-1}>
+          <Hero />
+          <About onOpenProject={openProject} />
+          <Projects onOpenProject={openProject} />
+          <Experience onOpenProject={openProject} />
+          <Skills onOpenProject={openProject} />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
 
-      <main>
-        <Hero />
-        <div className="divider" />
-        <About />
-        <div className="divider" />
-        <Experience />
-        <div className="divider" />
-        <Education />
-        <div className="divider" />
-        <Skills selectedSkill={selectedSkill} onSelectSkill={handleSelectSkill} />
-        <div className="divider" />
-        <Projects selectedSkill={selectedSkill} onClearSkill={() => setSelectedSkill(null)} />
-        <div className="divider" />
-        <Contact />
-      </main>
+      <CaseStudy slug={caseSlug} onClose={closeProject} onOpenProject={openProject} />
 
-      <Footer />
-
-      {paletteLoaded && (
+      {paletteOpen && (
         <Suspense fallback={null}>
-          <CommandPalette
-            open={paletteOpen}
-            setOpen={setPaletteOpen}
-            selectedSkill={selectedSkill}
-            onClearSkill={() => setSelectedSkill(null)}
-          />
+          <CommandPalette onClose={closePalette} onOpenProject={openProject} />
         </Suspense>
       )}
     </>
@@ -82,7 +100,7 @@ export default function App() {
   return (
     <LanguageProvider>
       <SoundProvider>
-        <AppContent />
+        <Shell />
       </SoundProvider>
     </LanguageProvider>
   );

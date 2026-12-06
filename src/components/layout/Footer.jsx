@@ -1,22 +1,39 @@
-import { usePortfolioData } from '../../data/portfolioData';
+import { footer, personal } from '../../data/portfolioData';
+import { useLanguage } from '../../context/LanguageContext';
+import { scrollToId } from '../../lib/motion';
+import Icon from '../ui/Icon';
 import styles from './Footer.module.css';
 
+const year = import.meta.env.VITE_BUILD_YEAR ?? '2026';
+
 export default function Footer() {
-  const { personal, ui } = usePortfolioData();
-  const year = new Date().getFullYear();
+  const { t } = useLanguage();
   return (
     <footer className={styles.footer}>
-      <div className={styles.inner}>
-        <p className={styles.text}>
-          {ui.footer.designedBy}{' '}
-          <span className={styles.name}>{personal.name}</span>{' '}
-          · {year}
-        </p>
-        <div className={styles.links}>
-          <a href={personal.github} target="_blank" rel="noreferrer" className={styles.link}>GitHub</a>
-          <a href={personal.linkedin} target="_blank" rel="noreferrer" className={styles.link}>LinkedIn</a>
-          <a href={`mailto:${personal.email}`} className={styles.link}>Email</a>
-        </div>
+      <p className={styles.copy}>
+        © {year} {personal.name} · {t(footer.rights)}
+      </p>
+      <div className={styles.right}>
+        <a href={personal.github.url} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <Icon name="github" size={18} />
+        </a>
+        <a href={personal.linkedin.url} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <Icon name="linkedin" size={18} />
+        </a>
+        <span className={styles.version} translate="no">
+          {footer.version}
+        </span>
+        <a
+          href="#top"
+          className={styles.top}
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToId('top');
+          }}
+        >
+          <Icon name="arrowUp" size={16} />
+          <span className="visually-hidden">{t(footer.top)}</span>
+        </a>
       </div>
     </footer>
   );
