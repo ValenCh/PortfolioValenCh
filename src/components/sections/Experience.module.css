@@ -122,6 +122,8 @@
 }
 
 @media (max-width: 960px) {
-  .timeline, .aside { grid-column: 1 / -1; }
+  /* Una sola columna: 12 columnas con sus gaps no entran en pantallas angostas. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .timeline, .aside { grid-column: auto; }
   .aside { position: static; }
 }
