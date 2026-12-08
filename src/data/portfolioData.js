@@ -261,17 +261,18 @@ export const tiers = {
 };
 
 export const skills = {
-  tag: { es: '// Skills · Árbol de habilidades', en: '// Skills · Skill tree' },
+  tag: { es: '// Skills · Constelación técnica', en: '// Skills · Tech constellation' },
   title: { es: 'Mi arsenal tecnológico', en: 'My tech toolkit' },
   subtitle: {
-    es: 'Las herramientas, lenguajes y tecnologías que uso para construir soluciones. Elegí un nodo para ver para qué lo uso y en qué proyectos aparece.',
-    en: 'The tools, languages and technologies I use to build things. Pick a node to see what I use it for and which projects use it.',
+    es: 'Las herramientas, lenguajes y tecnologías que uso para construir soluciones. Elegí una tecnología para ver para qué la uso y en qué proyectos aparece.',
+    en: 'The tools, languages and technologies I use to build things. Pick one to see what I use it for and which projects use it.',
   },
-  legendLabel: { es: 'Estado del nodo', en: 'Node state' },
-  hudBar: { es: 'Sistema de progresión técnica', en: 'Technical progression system' },
-  branchActive: { es: 'Rama {n} activa', en: 'Branch {n} active' },
-  branchWord: { es: 'Rama', en: 'Branch' },
-  selected: { es: 'Nodo seleccionado', en: 'Selected node' },
+  legendLabel: { es: 'Estado', en: 'State' },
+  mapLabel: { es: 'Mapa de tecnologías', en: 'Technology map' },
+  categoriesLabel: { es: 'Categorías', en: 'Categories' },
+  mapCaption: { es: '{n} tecnologías · {c} categorías', en: '{n} technologies · {c} categories' },
+  prev: { es: 'Tecnología anterior', en: 'Previous technology' },
+  next: { es: 'Tecnología siguiente', en: 'Next technology' },
   whatIs: { es: 'Qué es y qué resuelve', en: 'What it is and what it solves' },
   whatFor: { es: 'Para qué la uso', en: 'What I use it for' },
   appearsIn: { es: 'Proyectos donde aparece', en: 'Projects that use it' },

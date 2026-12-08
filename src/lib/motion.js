@@ -76,6 +76,14 @@ export function scrollToId(id, { focus = true } = {}) {
   if (history.replaceState) history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
 }
 
+/** Desplaza la página `delta` px (con Lenis si está activo y respetando el movimiento reducido). */
+export function scrollByOffset(delta) {
+  if (!delta) return;
+  const top = Math.max(0, Math.round(window.scrollY + delta));
+  if (lenis) lenis.scrollTo(top, { duration: 0.8, force: true });
+  else window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
+
 /**
  * Revelado de bloques al entrar en pantalla. Solo anima lo que está debajo
  * del pliegue al cargar: lo visible en el HTML prerenderizado no se oculta.
