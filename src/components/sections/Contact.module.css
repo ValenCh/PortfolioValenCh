@@ -112,5 +112,7 @@
 }
 
 @media (max-width: 900px) {
-  .intro, .cardCol { grid-column: 1 / -1; }
+  /* Una sola columna: 12 columnas con sus gaps no entran en pantallas angostas. */
+  .contact { grid-template-columns: minmax(0, 1fr); }
+  .intro, .cardCol { grid-column: auto; }
 }
