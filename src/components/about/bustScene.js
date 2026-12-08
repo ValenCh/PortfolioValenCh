@@ -22,22 +22,16 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CAMERA, RING, ringPoint } from './orbit';
+import { CAMERA, RING } from './orbit';
 
 const AMBER = new Color('#efc995');
 
-function ringLine(radiusScale, material) {
+// Anillo en coordenadas locales (plano XZ); el grupo lo ubica e inclina como RING.
+function ringLine(rx, rz, material) {
   const pts = [];
   for (let i = 0; i < 128; i++) {
-    const p = ringPoint((i / 128) * Math.PI * 2);
-    // Escala respecto del centro del halo.
-    pts.push(
-      new Vector3(
-        RING.center[0] + (p[0] - RING.center[0]) * radiusScale,
-        RING.center[1] + (p[1] - RING.center[1]) * radiusScale,
-        RING.center[2] + (p[2] - RING.center[2]) * radiusScale,
-      ),
-    );
+    const a = (i / 128) * Math.PI * 2;
+    pts.push(new Vector3(Math.sin(a) * rx, 0, Math.cos(a) * rz));
   }
   const line = new LineLoop(new BufferGeometry().setFromPoints(pts), material);
   if (material.isLineDashedMaterial) line.computeLineDistances();
@@ -73,10 +67,14 @@ export async function createBustScene(canvas, { width, height, dpr }) {
   glow.position.set(0, 0.62, 0.35);
   scene.add(glow);
 
-  // Halo (dos anillos, el exterior punteado) fijo; el busto gira dentro.
+  // Halo: anillo fijo + anillo punteado que gira despacio sobre su plano.
   const rings = new Group();
-  rings.add(ringLine(1, new LineBasicMaterial({ color: AMBER, transparent: true, opacity: 0.32 })));
-  rings.add(ringLine(1.14, new LineDashedMaterial({ color: AMBER, transparent: true, opacity: 0.2, dashSize: 0.012, gapSize: 0.022 })));
+  rings.position.set(...RING.center);
+  rings.rotation.x = -RING.tilt;
+  rings.add(ringLine(RING.radiusX, RING.radiusZ, new LineBasicMaterial({ color: AMBER, transparent: true, opacity: 0.32 })));
+  const r = ((RING.radiusX + RING.radiusZ) / 2) * 1.14;
+  const dashed = ringLine(r, r, new LineDashedMaterial({ color: AMBER, transparent: true, opacity: 0.22, dashSize: 0.012, gapSize: 0.022 }));
+  rings.add(dashed);
   scene.add(rings);
 
   const loader = new GLTFLoader();
@@ -100,6 +98,10 @@ export async function createBustScene(canvas, { width, height, dpr }) {
     setPose(yaw, pitch) {
       pivot.rotation.y = yaw;
       pivot.rotation.x = pitch;
+    },
+    /** Giro del anillo punteado (radianes). */
+    setSpin(angle) {
+      dashed.rotation.y = angle;
     },
     setSize(w, h, ratio) {
       renderer.setPixelRatio(ratio);

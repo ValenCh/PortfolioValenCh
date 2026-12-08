@@ -5,16 +5,54 @@ import { useLanguage } from '../../context/LanguageContext';
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion, scrollToId } from '../../lib/motion';
 import Icon from '../ui/Icon';
 import Picture from '../ui/Picture';
-import { HEAD, STAGE_ASPECT, project, ringPoint, wrap } from './orbit';
+import { HEAD, project } from './orbit';
 import styles from './Statue.module.css';
 
 const ideas = about.orbit;
 const COUNT = ideas.length;
-const STEP = (Math.PI * 2) / COUNT;
-// Posición en la que queda la idea elegida: adelante y un poco a la derecha.
-const SLOT = 0.42;
-// El primer elemento arranca en la posición destacada.
-const INITIAL_BASE = SLOT;
+const pad = (n) => String(n).padStart(2, '0');
+
+// Sistema de coordenadas del escenario (misma proporción que la cámara 3D).
+const VB_W = 680;
+const VB_H = 560;
+const headPx = project(HEAD, VB_W, VB_H);
+// Centro visual de la cabeza (un poco más arriba que el punto de los filamentos 3D).
+const HEAD_C = { x: headPx.x, y: headPx.y - 0.04 * VB_H };
+const HEAD_R = { x: 0.085 * VB_W, y: 0.15 * VB_H };
+
+/*
+ * Las seis ideas, en sentido horario desde arriba a la izquierda: dos arcos
+ * simétricos alrededor de la cabeza que dejan libre la silueta del busto.
+ * x / y en fracciones del escenario; `side` indica hacia dónde se lee el texto;
+ * `depth` da un paralaje mínimo con el cursor.
+ */
+const SLOTS = [
+  { x: 0.3, y: 0.1, side: 'l', depth: 0.8 },
+  { x: 0.7, y: 0.1, side: 'r', depth: 0.8 },
+  { x: 0.78, y: 0.31, side: 'r', depth: 1.2 },
+  { x: 0.74, y: 0.52, side: 'r', depth: 1 },
+  { x: 0.26, y: 0.52, side: 'l', depth: 1 },
+  { x: 0.22, y: 0.31, side: 'l', depth: 1.2 },
+];
+
+/** Filamento orgánico desde el borde de la cabeza hasta la idea (en unidades del viewBox). */
+function filament(i, dx = 0, dy = 0) {
+  const s = SLOTS[i];
+  const nx = s.x * VB_W + dx;
+  const ny = s.y * VB_H + dy;
+  const ang = Math.atan2(ny - HEAD_C.y, nx - HEAD_C.x);
+  const sx = HEAD_C.x + Math.cos(ang) * HEAD_R.x;
+  const sy = HEAD_C.y + Math.sin(ang) * HEAD_R.y;
+  // El final se acerca a la idea en horizontal: la curva "sale" de la cabeza y se apoya en el nodo.
+  const ex = nx + (s.side === 'l' ? 18 : -18);
+  const c1x = sx + (nx - sx) * 0.45;
+  const c1y = sy;
+  const c2x = ex + (s.side === 'l' ? 26 : -26);
+  const c2y = ny;
+  const f = (n) => n.toFixed(1);
+  return `M ${f(sx)} ${f(sy)} C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(ex)} ${f(ny)}`;
+}
+const BASE_PATHS = SLOTS.map((_, i) => filament(i));
 
 function hasWebGL() {
   try {
@@ -25,104 +63,167 @@ function hasWebGL() {
   }
 }
 
+function IdeaLink({ link, onOpenProject }) {
+  const { t } = useLanguage();
+  const locked = link.project && getProject(link.project)?.locked;
+  return (
+    <a
+      className={styles.infoLink}
+      href={link.section ? `#${link.section}` : '#proyectos'}
+      onClick={(e) => {
+        e.preventDefault();
+        if (link.section) scrollToId(link.section);
+        else onOpenProject?.(link.project);
+      }}
+    >
+      {t(link.label)}
+      <Icon name={locked ? 'lock' : 'arrowRight'} size={15} />
+    </a>
+  );
+}
+
 export default function Statue({ onOpenProject }) {
   const { t } = useLanguage();
-  const [active, setActive] = useState(0);
+  // pinned: idea fijada con clic. preview: idea bajo el cursor o con foco.
+  const [pinned, setPinned] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [focusIdx, setFocusIdx] = useState(0);
   const [ready3d, setReady3d] = useState(false);
+  const shown = preview ?? pinned;
 
+  const wrapRef = useRef(null);
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const nodeRefs = useRef([]);
-  // Un filamento por idea en cada capa (delante / detrás del busto).
-  const frontLines = useRef([]);
-  const backLines = useRef([]);
+  const lineRefs = useRef([]);
 
   // Estado de animación fuera de React (se actualiza en cada cuadro).
   const motion = useRef({
-    base: INITIAL_BASE,
-    tween: null,
-    paused: false,
     pointer: null,
+    par: { x: 0, y: 0 },
+    t: 0,
     yaw: 0,
     pitch: 0,
+    spin: 0,
+    drag: 0,
+    dragging: null,
     scrollYaw: 0,
-    size: { w: 680, h: 560 },
+    drawn: { yaw: NaN, pitch: NaN, spin: NaN, px: NaN, py: NaN },
     visible: false,
     scene: null,
-    active: 0,
+    look: null,
   });
+  useEffect(() => {
+    motion.current.look = shown;
+  }, [shown]);
 
-  /** Posiciona etiquetas y filamentos para el ángulo actual. */
-  const layout = useCallback(() => {
+  // El busto sigue al cursor en toda la sección, no solo sobre el escenario.
+  useEffect(() => {
+    const stage = stageRef.current;
+    const area = stage.closest('section') ?? stage;
     const m = motion.current;
-    const { w, h } = m.size;
-    for (let i = 0; i < COUNT; i++) {
-      const node = nodeRefs.current[i];
-      if (!node) continue;
-      const a = wrap(m.base + i * STEP);
-      const rp = ringPoint(a);
-      const p = project(rp, w, h);
-      // El filamento nace en el borde de la cabeza, del lado de la idea.
-      const dx = rp[0] - HEAD[0];
-      const dz = rp[2] - HEAD[2];
-      const len = Math.hypot(dx, dz) || 1;
-      const head = project([HEAD[0] + (dx / len) * 0.085, HEAD[1] + 0.03, HEAD[2] + (dz / len) * 0.07], w, h);
-      const front = Math.cos(a); // 1 adelante, -1 atrás
-      const behind = front < -0.2;
-      const isActive = i === m.active;
-      const scale = isActive ? 1.06 : 0.84 + 0.16 * ((front + 1) / 2);
-      node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      // Pisos de opacidad elegidos para que el texto atenuado siga cumpliendo contraste AA.
-      node.style.opacity = isActive ? '1' : (behind ? 0.8 : 0.86 + 0.14 * ((front + 1) / 2)).toFixed(2);
-      node.dataset.side = p.x < w / 2 - 6 ? 'l' : 'r';
-      node.dataset.layer = behind ? 'back' : 'front';
-      const shown = behind ? backLines.current[i] : frontLines.current[i];
-      const hidden = behind ? frontLines.current[i] : backLines.current[i];
-      if (hidden) hidden.style.display = 'none';
-      if (shown) {
-        shown.style.display = '';
-        shown.setAttribute('x1', head.x.toFixed(1));
-        shown.setAttribute('y1', head.y.toFixed(1));
-        shown.setAttribute('x2', p.x.toFixed(1));
-        shown.setAttribute('y2', p.y.toFixed(1));
-        shown.setAttribute('stroke-opacity', isActive ? '0.7' : behind ? '0.14' : '0.24');
-        shown.setAttribute('stroke-width', isActive ? '1.3' : '0.85');
-      }
-    }
+    const move = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = stage.getBoundingClientRect();
+      const clamp = (v) => Math.max(-1, Math.min(1, v));
+      m.pointer = {
+        x: clamp(((e.clientX - r.left) / r.width - 0.5) * 2),
+        y: clamp(((e.clientY - r.top) / r.height - 0.35) * 2),
+      };
+    };
+    const leave = () => (m.pointer = null);
+    area.addEventListener('pointermove', move);
+    area.addEventListener('pointerleave', leave);
+    return () => {
+      area.removeEventListener('pointermove', move);
+      area.removeEventListener('pointerleave', leave);
+    };
   }, []);
 
-  // Bucle principal: rota el halo, orienta la cabeza y renderiza el 3D.
+  // Bucle: respiración del busto, mirada, giro por arrastre, halo y paralaje de las ideas.
   useEffect(() => {
     const m = motion.current;
     const reduced = prefersReducedMotion();
     const tick = (_time, deltaMs) => {
       if (!m.visible) return;
       const dt = Math.min(0.05, deltaMs / 1000);
-      if (!reduced && !m.paused && !m.tween) m.base += dt * 0.13;
-      layout();
-
-      // Hacia dónde mira la estatua: al cursor si está encima; si no, a la idea elegida.
-      let yawT;
-      let pitchT;
-      if (m.pointer && !reduced) {
-        yawT = m.pointer.x * 0.55;
-        pitchT = m.pointer.y * 0.16;
-      } else {
-        const a = wrap(m.base + m.active * STEP);
-        yawT = Math.cos(a) > -0.35 ? Math.max(-0.5, Math.min(0.5, Math.sin(a) * 0.6)) : 0;
-        pitchT = -0.04;
-      }
       const k = reduced ? 1 : Math.min(1, dt * 3.2);
+      m.t += dt;
+
+      // Las ideas acompañan al cursor apenas unos píxeles: profundidad, no movimiento constante.
+      if (!reduced) {
+        const tx = m.pointer ? m.pointer.x * 7 : 0;
+        const ty = m.pointer ? m.pointer.y * 5 : 0;
+        m.par.x += (tx - m.par.x) * k;
+        m.par.y += (ty - m.par.y) * k;
+        if (Math.abs(m.par.x - m.drawn.px) + Math.abs(m.par.y - m.drawn.py) > 0.02) {
+          m.drawn.px = m.par.x;
+          m.drawn.py = m.par.y;
+          // El viewBox escala con el escenario: convertir px a unidades.
+          const unit = VB_W / (stageRef.current?.clientWidth || VB_W);
+          for (let i = 0; i < COUNT; i++) {
+            const d = SLOTS[i].depth;
+            const dx = m.par.x * d;
+            const dy = m.par.y * d;
+            const node = nodeRefs.current[i];
+            if (node) node.style.translate = `${dx.toFixed(2)}px ${dy.toFixed(2)}px`;
+            lineRefs.current[i]?.forEach((el) => el?.setAttribute('d', filament(i, dx * unit, dy * unit)));
+          }
+        }
+      }
+
+      // Mirada: a la idea activa; si no, al cursor con una respiración leve; en reposo, un vaivén lento.
+      const sway = reduced ? 0 : Math.sin((m.t * Math.PI * 2) / 16) * 0.24;
+      const nod = reduced ? 0 : Math.sin((m.t * Math.PI * 2) / 11) * 0.035;
+      let yawT = sway;
+      let pitchT = -0.04 + nod;
+      if (m.look !== null) {
+        const s = SLOTS[m.look];
+        yawT = Math.max(-0.5, Math.min(0.5, (s.x - 0.5) * 1.5));
+        pitchT = Math.max(-0.22, Math.min(0.2, (s.y - 0.3) * 0.7));
+      } else if (m.pointer && !reduced) {
+        yawT = m.pointer.x * 0.5 + sway * 0.25;
+        pitchT = m.pointer.y * 0.14 + nod;
+      }
       m.yaw += (yawT - m.yaw) * k;
       m.pitch += (pitchT - m.pitch) * k;
-      if (m.scene) {
-        m.scene.setPose(m.yaw + m.scrollYaw, m.pitch);
+      // Al soltar, el giro por arrastre vuelve solo a su lugar.
+      if (!m.dragging) m.drag += (0 - m.drag) * (reduced ? 1 : Math.min(1, dt * 1.8));
+      if (!reduced) m.spin += dt * 0.12;
+
+      const yaw = m.yaw + m.drag + m.scrollYaw;
+      if (
+        m.scene &&
+        (Math.abs(yaw - m.drawn.yaw) > 1e-4 || Math.abs(m.pitch - m.drawn.pitch) > 1e-4 || m.spin !== m.drawn.spin)
+      ) {
+        m.drawn.yaw = yaw;
+        m.drawn.pitch = m.pitch;
+        m.drawn.spin = m.spin;
+        m.scene.setPose(yaw, m.pitch);
+        m.scene.setSpin(m.spin);
         m.scene.render();
       }
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);
-  }, [layout]);
+  }, []);
+
+  // Arrastrar el busto lo hace girar sobre su eje (mouse o dedo).
+  function onDragStart(e) {
+    if (e.target.closest('button') || e.button > 0) return;
+    const m = motion.current;
+    m.dragging = { x: e.clientX, from: m.drag, id: e.pointerId };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }
+  function onDragMove(e) {
+    const m = motion.current;
+    if (!m.dragging || m.dragging.id !== e.pointerId) return;
+    const w = stageRef.current.clientWidth || 1;
+    m.drag = Math.max(-1.6, Math.min(1.6, m.dragging.from + ((e.clientX - m.dragging.x) / w) * Math.PI * 1.4));
+  }
+  function onDragEnd() {
+    motion.current.dragging = null;
+  }
 
   // Tamaño del escenario y visibilidad (solo se anima mientras se ve).
   useEffect(() => {
@@ -130,20 +231,18 @@ export default function Statue({ onOpenProject }) {
     const m = motion.current;
     const ro = new ResizeObserver(([entry]) => {
       const w = entry.contentRect.width;
-      m.size = { w, h: w / STAGE_ASPECT };
-      m.scene?.setSize(m.size.w, m.size.h, Math.min(window.devicePixelRatio || 1, 2));
-      layout();
-      m.scene?.render();
+      m.scene?.setSize(w, w / (VB_W / VB_H), Math.min(window.devicePixelRatio || 1, 2));
+      m.drawn.yaw = NaN;
+      m.drawn.px = NaN;
     });
     ro.observe(stage);
     const io = new IntersectionObserver(([e]) => (m.visible = e.isIntersecting), { rootMargin: '80px' });
     io.observe(stage);
-    layout();
     return () => {
       ro.disconnect();
       io.disconnect();
     };
-  }, [layout]);
+  }, []);
 
   // Carga diferida del 3D cuando la sección se acerca a la pantalla.
   useEffect(() => {
@@ -159,8 +258,8 @@ export default function Statue({ onOpenProject }) {
         try {
           const { createBustScene } = await import('./bustScene.js');
           if (cancelled) return;
-          const { w, h } = m.size;
-          m.scene = await createBustScene(canvasRef.current, { width: w, height: h, dpr: Math.min(window.devicePixelRatio || 1, 2) });
+          const w = stage.clientWidth;
+          m.scene = await createBustScene(canvasRef.current, { width: w, height: w / (VB_W / VB_H), dpr: Math.min(window.devicePixelRatio || 1, 2) });
           if (cancelled) return m.scene.dispose();
           m.scene.setPose(m.yaw, m.pitch);
           m.scene.render();
@@ -180,110 +279,80 @@ export default function Statue({ onOpenProject }) {
     };
   }, []);
 
-  // Entrada al hacer scroll y giro leve ligado al desplazamiento.
+  // Entrada al hacer scroll: busto, filamentos que se dibujan, ideas y zona de lectura.
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const m = motion.current;
-      gsap.from('[data-stage-anim]', {
-        autoAlpha: 0,
-        y: 36,
-        scale: 0.96,
-        duration: 1.1,
-        ease: 'power4.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: stageRef.current, start: 'top 82%', once: true },
-      });
       ScrollTrigger.create({
         trigger: stageRef.current,
         start: 'top bottom',
         end: 'bottom top',
-        onUpdate: (self) => (m.scrollYaw = (self.progress - 0.5) * -0.35),
+        onUpdate: (self) => (m.scrollYaw = prefersReducedMotion() ? 0 : (self.progress - 0.5) * -0.3),
       });
+      if (prefersReducedMotion()) return;
+      const tl = gsap.timeline({ scrollTrigger: { trigger: stageRef.current, start: 'top 78%', once: true } });
+      tl.from('[data-stage-anim]', { autoAlpha: 0, y: 36, scale: 0.97, duration: 1.2, ease: 'power4.out' })
+        .fromTo(
+          '[data-filament]',
+          { strokeDasharray: 1, strokeDashoffset: 1 },
+          { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.08, clearProps: 'strokeDasharray,strokeDashoffset' },
+          0.35,
+        )
+        .fromTo(
+          '[data-node-in]',
+          { autoAlpha: 0, scale: 0.5 },
+          { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'back.out(2)', stagger: 0.08, clearProps: 'transform,opacity,visibility' },
+          0.6,
+        )
+        .fromTo(
+          '[data-node-label] > *',
+          { autoAlpha: 0, y: 6 },
+          { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.03, clearProps: 'transform,opacity,visibility' },
+          0.75,
+        )
+        .fromTo('[data-info-in]', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, clearProps: 'transform,opacity,visibility' }, 1.1);
     },
-    { scope: stageRef },
+    { scope: wrapRef },
   );
 
-  const select = useCallback(
-    (i, focus = false) => {
-      const m = motion.current;
-      const idx = (i + COUNT) % COUNT;
-      m.active = idx;
-      setActive(idx);
-      // Lleva la idea elegida a la posición destacada por el camino más corto.
-      const current = wrap(m.base + idx * STEP);
-      const delta = wrap(SLOT - current);
-      m.tween?.kill();
-      if (prefersReducedMotion()) {
-        m.base += delta;
-        m.tween = null;
-        layout();
-      } else {
-        m.tween = gsap.to(m, {
-          base: m.base + delta,
-          duration: 0.9,
-          ease: 'power3.inOut',
-          onComplete: () => (m.tween = null),
-        });
-      }
-      if (focus) nodeRefs.current[idx]?.focus();
-    },
-    [layout],
-  );
+  // Al cambiar la idea mostrada, un destello recorre su filamento desde la cabeza.
+  useEffect(() => {
+    if (shown === null || prefersReducedMotion()) return;
+    const spark = lineRefs.current[shown]?.[1];
+    if (!spark) return;
+    const tw = gsap.fromTo(spark, { strokeDashoffset: 0.2 }, { strokeDashoffset: -1, duration: 0.9, ease: 'power2.inOut' });
+    return () => tw.kill();
+  }, [shown]);
+
+  const togglePin = useCallback((i) => setPinned((p) => (p === i ? null : i)), []);
 
   function onKeyDown(e) {
     const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (e.key in keys) {
-      e.preventDefault();
-      select(active + keys[e.key], true);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      select(0, true);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      select(COUNT - 1, true);
+    let next = null;
+    if (e.key in keys) next = (focusIdx + keys[e.key] + COUNT) % COUNT;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = COUNT - 1;
+    else if (e.key === 'Escape') {
+      setPinned(null);
+      return;
     }
+    if (next === null) return;
+    e.preventDefault();
+    setFocusIdx(next);
+    nodeRefs.current[next]?.focus();
   }
-
-  function onPointerMove(e) {
-    if (e.pointerType !== 'mouse') return;
-    const r = stageRef.current.getBoundingClientRect();
-    motion.current.pointer = {
-      x: ((e.clientX - r.left) / r.width - 0.5) * 2,
-      y: ((e.clientY - r.top) / r.height - 0.4) * 2,
-    };
-  }
-
-  const idea = ideas[active];
 
   return (
-    <div className={styles.wrap}>
+    <div ref={wrapRef} className={styles.wrap} data-has-focus={shown !== null ? '' : undefined}>
       <div
         ref={stageRef}
         className={styles.stage}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && (motion.current.paused = true)}
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => {
-          motion.current.paused = false;
-          motion.current.pointer = null;
-        }}
-        onFocus={() => (motion.current.paused = true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) motion.current.paused = false;
-        }}
+        onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
+        onPointerUp={onDragEnd}
+        onPointerCancel={onDragEnd}
       >
-        <div className={styles.glow} aria-hidden="true" data-stage-anim="">
-          <span className={styles.bokeh} style={{ top: '16%', left: '18%', width: 96, height: 96 }} />
-          <span className={styles.bokeh} style={{ top: '24%', right: '16%', width: 112, height: 112 }} />
-          <span className={styles.bokeh} style={{ top: '48%', left: '30%', width: 64, height: 64 }} />
-        </div>
-
-        {/* Capa trasera: ideas y filamentos que pasan detrás de la cabeza */}
-        <svg className={`${styles.lines} ${styles.back}`} aria-hidden="true">
-          {ideas.map((it, i) => (
-            <line key={it.id} ref={(el) => (backLines.current[i] = el)} stroke="#efc995" style={{ display: 'none' }} />
-          ))}
-        </svg>
+        <div className={styles.glow} aria-hidden="true" data-stage-anim="" />
 
         <div className={styles.bust} data-stage-anim="" role="img" aria-label={t(about.statueLabel)}>
           <Picture
@@ -295,73 +364,92 @@ export default function Statue({ onOpenProject }) {
           <canvas ref={canvasRef} className={`${styles.canvas} ${ready3d ? styles.shown : ''}`} aria-hidden="true" />
         </div>
 
-        <svg className={`${styles.lines} ${styles.front}`} aria-hidden="true">
+        <svg className={styles.lines} viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
           {ideas.map((it, i) => (
-            <line key={it.id} ref={(el) => (frontLines.current[i] = el)} stroke="#efc995" />
+            <g key={it.id} className={`${styles.filament} ${shown === i ? styles.filamentOn : ''} ${pinned === i ? styles.filamentPinned : ''}`}>
+              <path ref={(el) => ((lineRefs.current[i] ??= [])[0] = el)} d={BASE_PATHS[i]} pathLength="1" className={styles.thread} data-filament="" />
+              <path ref={(el) => ((lineRefs.current[i] ??= [])[1] = el)} d={BASE_PATHS[i]} pathLength="1" className={styles.spark} />
+            </g>
           ))}
         </svg>
 
         <div role="tablist" aria-label={t(about.orbitLabel)} className={styles.nodes} onKeyDown={onKeyDown}>
-          {ideas.map((it, i) => (
-            <button
-              key={it.id}
-              ref={(el) => (nodeRefs.current[i] = el)}
-              type="button"
-              role="tab"
-              id={`idea-${it.id}`}
-              aria-selected={i === active}
-              aria-controls="idea-panel"
-              tabIndex={i === active ? 0 : -1}
-              className={`${styles.node} ${i === active ? styles.active : ''}`}
-              onClick={() => select(i)}
-            >
-              <span className={styles.icon} aria-hidden="true">
-                <Icon name={it.icon} size={18} />
-              </span>
-              <span className={styles.label}>
-                <span className={styles.title}>{t(it.title)}</span>
-                <span className={styles.sub}>{t(it.sub)}</span>
-              </span>
-            </button>
-          ))}
+          {ideas.map((it, i) => {
+            const s = SLOTS[i];
+            const isPinned = pinned === i;
+            return (
+              <button
+                key={it.id}
+                ref={(el) => (nodeRefs.current[i] = el)}
+                type="button"
+                role="tab"
+                id={`idea-${it.id}`}
+                aria-selected={isPinned}
+                aria-controls="idea-info"
+                tabIndex={i === focusIdx ? 0 : -1}
+                className={`${styles.node} ${styles[`side_${s.side}`]} ${shown === i ? styles.on : ''} ${isPinned ? styles.pinned : ''}`}
+                style={{ '--x': s.x * 100, '--y': s.y * 100 }}
+                onClick={() => togglePin(i)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setPreview(i)}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={() => {
+                  setFocusIdx(i);
+                  setPreview(i);
+                }}
+                onBlur={() => setPreview(null)}
+              >
+                <span className={styles.iconWrap} data-node-in="" aria-hidden="true">
+                  <span className={styles.icon}>
+                    <Icon name={it.icon} size={15} />
+                  </span>
+                </span>
+                <span className={styles.label} data-node-label="">
+                  <span className={styles.num}>{pad(i + 1)}</span>
+                  <span className={styles.title}>{t(it.title)}</span>
+                  <span className={styles.sub}>{t(it.sub)}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div id="idea-panel" role="tabpanel" aria-labelledby={`idea-${idea.id}`} className={styles.panel} data-stage-anim="">
-        <div className={styles.panelHead}>
-          <span className={styles.counter}>
-            {String(active + 1).padStart(2, '0')} / {String(COUNT).padStart(2, '0')}
+      {/* Zona de lectura: todas las ideas apiladas en la misma celda, sin saltos de layout. */}
+      <div id="idea-info" role="tabpanel" aria-labelledby={shown !== null ? `idea-${ideas[shown].id}` : undefined} className={styles.info} data-info-in="">
+        <span className={styles.stem} aria-hidden="true" />
+        <div className={`${styles.infoItem} ${shown === null ? styles.infoOn : ''}`} aria-hidden={shown !== null} inert={shown !== null}>
+          <span className={styles.infoKicker}>{t(about.hintKicker).replace('{n}', pad(COUNT))}</span>
+          <p className={styles.hint}>{t(about.hint)}</p>
+          <span className={styles.hintDots} aria-hidden="true">
+            {ideas.map((it) => (
+              <i key={it.id} />
+            ))}
           </span>
-          <div className={styles.arrows}>
-            <button type="button" aria-label={t(about.prev)} onClick={() => select(active - 1)}>
-              <Icon name="chevronLeft" size={16} />
-            </button>
-            <button type="button" aria-label={t(about.next)} onClick={() => select(active + 1)}>
-              <Icon name="chevronRight" size={16} />
-            </button>
-          </div>
+          <span className={styles.dragHint} aria-hidden="true">
+            {t(about.dragHint)}
+          </span>
         </div>
-        <p className={styles.panelTitle}>
-          <Icon name={idea.icon} size={18} /> {t(idea.title)}
-        </p>
-        <p className={styles.panelText} aria-live="polite">
-          {t(idea.detail)}
-        </p>
-        {idea.link && (
-          <a
-            className={styles.panelLink}
-            href={idea.link.section ? `#${idea.link.section}` : `#proyectos`}
-            onClick={(e) => {
-              e.preventDefault();
-              if (idea.link.section) scrollToId(idea.link.section);
-              else onOpenProject?.(idea.link.project);
-            }}
-          >
-            {t(idea.link.label)}{' '}
-            <Icon name={idea.link.project && getProject(idea.link.project)?.locked ? 'lock' : 'arrowRight'} size={15} />
-          </a>
-        )}
+        {ideas.map((it, i) => (
+          <div key={it.id} className={`${styles.infoItem} ${shown === i ? styles.infoOn : ''}`} aria-hidden={shown !== i} inert={shown !== i}>
+            <span className={styles.infoKicker}>
+              <span className={styles.infoNum}>
+                {pad(i + 1)} <span>/ {pad(COUNT)}</span>
+              </span>
+              <span className={styles.infoSub}>{t(it.sub)}</span>
+              {pinned === i && <span className={styles.infoPin}>{t(about.pinned)}</span>}
+            </span>
+            <h3 className={styles.infoTitle}>
+              <Icon name={it.icon} size={20} className={styles.infoIcon} />
+              {t(it.title)}
+            </h3>
+            <p className={styles.infoText}>{t(it.detail)}</p>
+            {it.link && <IdeaLink link={it.link} onOpenProject={onOpenProject} />}
+          </div>
+        ))}
       </div>
+      <p className="visually-hidden" aria-live="polite">
+        {pinned !== null ? `${t(ideas[pinned].title)}: ${t(ideas[pinned].detail)}` : ''}
+      </p>
     </div>
   );
 }
