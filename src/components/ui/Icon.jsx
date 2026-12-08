@@ -58,6 +58,8 @@ const paths = {
       <path d="M6 11v5c2.5 2 9.5 2 12 0v-5M22 9v6" />
     </>
   ),
+  pause: <path d="M9 6v12M15 6v12" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
   lock: (
     <>
       <rect x="5" y="10" width="14" height="10" rx="2" />
