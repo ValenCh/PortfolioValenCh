@@ -11,12 +11,12 @@ export const CAMERA = {
   fov: 30, // vertical, en grados
 };
 
-// Halo de ideas alrededor de la cabeza: círculo inclinado (el frente sube,
-// la parte de atrás baja y queda oculta detrás de la cabeza).
+// Halo alrededor de la cabeza: círculo inclinado (el frente sube, la parte
+// de atrás baja y queda oculta detrás de la cabeza). Las ideas viven afuera.
 export const RING = {
-  center: [0, 0.43, -0.01],
-  radiusX: 0.3,
-  radiusZ: 0.24,
+  center: [0, 0.5, -0.01],
+  radiusX: 0.17,
+  radiusZ: 0.15,
   tilt: 0.42, // radianes alrededor del eje X
 };
 

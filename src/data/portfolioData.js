@@ -64,8 +64,13 @@ export const about = {
     en: 'Marble bust with six ideas orbiting its head.',
   },
   orbitLabel: { es: 'Lo que tengo en la cabeza', en: "What's on my mind" },
-  prev: { es: 'Idea anterior', en: 'Previous idea' },
-  next: { es: 'Idea siguiente', en: 'Next idea' },
+  hintKicker: { es: '{n} ideas en órbita', en: '{n} ideas in orbit' },
+  hint: {
+    es: 'Explorá las ideas que orbitan alrededor de mi perfil.',
+    en: 'Explore the ideas orbiting around my profile.',
+  },
+  pinned: { es: 'Fijada', en: 'Pinned' },
+  dragHint: { es: 'Arrastrá el busto para girarlo', en: 'Drag the bust to turn it' },
   // Seis ideas en órbita. `link` lleva a una sección (#id) o abre un proyecto.
   orbit: [
     {

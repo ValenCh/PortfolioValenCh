@@ -2,42 +2,63 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--gutter-xl);
-  align-items: center;
+  align-items: start;
 }
+/* Columna editorial: angosta, para que el retrato sea el protagonista. */
 .text {
-  grid-column: span 5;
+  grid-column: 1 / span 5;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
+  padding-top: clamp(16px, 5vw, 72px);
+  max-width: 28rem;
 }
-.visual { grid-column: span 7; min-width: 0; }
+.visual { grid-column: 6 / -1; min-width: 0; }
 
 .title {
-  margin-top: 12px;
+  margin-top: 14px;
   font-size: var(--fs-display-md);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
-.copy { display: flex; flex-direction: column; gap: 16px; }
-.lead { font-size: var(--fs-title-lg); line-height: 1.55; color: var(--on-surface); }
-.body { color: var(--on-surface-variant); line-height: 1.65; }
-.ctas { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+.title .accent { display: inline-block; }
+.copy { display: flex; flex-direction: column; gap: 14px; }
+.lead {
+  font-family: var(--font-display);
+  font-size: var(--fs-headline-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+}
+.body { font-size: var(--fs-body-lg); line-height: 1.7; color: var(--on-surface-variant); max-width: 42ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  padding-top: 14px;
+  gap: 10px 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--outline-variant);
   font-family: var(--font-label);
   font-size: var(--fs-label-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--on-surface-variant);
 }
 .meta li { display: inline-flex; align-items: center; gap: 8px; }
-.ok { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+.ok {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(143, 209, 158, 0.15);
+}
 
 @media (max-width: 960px) {
-  .text, .visual { grid-column: 1 / -1; }
-  .visual { max-width: 640px; width: 100%; margin: 0 auto; }
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .text, .visual { grid-column: auto; }
+  .text { max-width: 40rem; padding-top: 0; }
+  .visual { max-width: 720px; width: 100%; margin: 24px auto 0; }
 }
