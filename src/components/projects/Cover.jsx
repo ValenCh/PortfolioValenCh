@@ -10,7 +10,7 @@ import styles from './Cover.module.css';
  * navegador con un teléfono superpuesto. Con puntero fino, las capas se
  * inclinan a distinta profundidad siguiendo el cursor.
  */
-export default function Cover({ project, interactive = true, priority = false }) {
+export default function Cover({ project, interactive = true, priority = false, compact = false }) {
   const { t } = useLanguage();
   const ref = useRef(null);
   const { layout, media } = project.cover;
@@ -38,7 +38,7 @@ export default function Cover({ project, interactive = true, priority = false })
   return (
     <div
       ref={ref}
-      className={`${styles.cover} ${styles[layout]} ${locked ? styles.locked : ''}`}
+      className={`${styles.cover} ${styles[layout]} ${locked ? styles.locked : ''} ${compact ? styles.compact : ''}`}
       style={{ '--accent': project.theme.accent, '--glow': project.theme.glow }}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
@@ -75,7 +75,7 @@ export default function Cover({ project, interactive = true, priority = false })
             <Icon name="lock" size={22} />
           </span>
           <span className={styles.lockLabel}>{t(projectsSection.comingSoon)}</span>
-          <span className={styles.lockNote}>{t(projectsSection.lockedNote)}</span>
+          {!compact && <span className={styles.lockNote}>{t(projectsSection.lockedNote)}</span>}
         </div>
       )}
     </div>

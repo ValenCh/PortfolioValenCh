@@ -150,6 +150,21 @@ export const projectsSection = {
   explore: { es: 'Explorar caso de estudio', en: 'Explore case study' },
   carouselLabel: { es: 'Carrusel de proyectos', en: 'Project carousel' },
   slideOf: { es: 'de', en: 'of' },
+  goTo: { es: 'Ver {title}', en: 'View {title}' },
+  autoplayPause: { es: 'Pausar el recorrido automático', en: 'Pause autoplay' },
+  autoplayPlay: { es: 'Reanudar el recorrido automático', en: 'Resume autoplay' },
+  statusLabel: { es: 'Estado', en: 'Status' },
+  stackLabel: { es: 'Tecnologías', en: 'Technologies' },
+  orbitHint: {
+    es: 'Elegí un proyecto de la órbita para traerlo al frente, o usá ← →.',
+    en: 'Pick a project from the orbit to bring it forward, or use ← →.',
+  },
+  lead: {
+    es: 'Proyectos en órbita alrededor de un mismo núcleo: lo que construyo y cómo lo pienso.',
+    en: 'Projects orbiting a single core: what I build and how I think about it.',
+  },
+  prevShort: { es: 'Anterior', en: 'Previous' },
+  nextShort: { es: 'Siguiente', en: 'Next' },
   comingSoon: { es: 'Próximamente', en: 'Coming soon' },
   lockedNote: {
     es: 'Sigo trabajando en este proyecto. Pronto vas a poder ver el caso completo.',
