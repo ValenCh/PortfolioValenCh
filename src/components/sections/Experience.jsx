@@ -100,6 +100,12 @@ export default function Experience({ onOpenProject }) {
                 </li>
               ))}
             </ul>
+            <p className={styles.nowLabel}>{t(copy.now.languagesLabel)}</p>
+            <ul className={styles.langs}>
+              {t(copy.now.languages).map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
           </SpotlightCard>
           </Reveal>
         </aside>

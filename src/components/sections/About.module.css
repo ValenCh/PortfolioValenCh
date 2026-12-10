@@ -10,10 +10,19 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding-top: clamp(16px, 5vw, 72px);
-  max-width: 28rem;
+  /* El texto de perfil es más largo que el original: menos aire arriba para
+     que el bloque entre en una pantalla de ~900 px de alto. */
+  padding-top: clamp(16px, 2.2vw, 32px);
+  max-width: 31rem;
 }
 .visual { grid-column: 6 / -1; min-width: 0; }
+/* Desde 1200 px la columna de texto toma 6/12 (unas 2 líneas menos de
+   párrafo); el retrato sigue sobre 520 px, el umbral donde sus ideas pasan a
+   solo íconos (Statue.module.css). Debajo se mantiene 5/7 por ese umbral. */
+@media (min-width: 1200px) {
+  .text { grid-column: 1 / span 6; }
+  .visual { grid-column: 7 / -1; }
+}
 
 .title {
   margin-top: 14px;
@@ -31,7 +40,7 @@
   letter-spacing: -0.01em;
   color: var(--on-surface);
 }
-.body { font-size: var(--fs-body-lg); line-height: 1.7; color: var(--on-surface-variant); max-width: 42ch; }
+.body { font-size: var(--fs-body-lg); line-height: 1.7; color: var(--on-surface-variant); max-width: 48ch; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .meta {

@@ -130,7 +130,7 @@ const paths = {
 };
 
 // Íconos de texto (lenguajes sin un trazo reconocible).
-const text = { js: 'JS', py: 'PY', java: 'JV', node: 'NJ', c: 'C' };
+const text = { js: 'JS', ts: 'TS', py: 'PY', java: 'JV', node: 'NJ', c: 'C', sql: 'SQL', laravel: 'LV' };
 
 export default function Icon({ name, size = 18, className, title }) {
   const a11y = title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true };
