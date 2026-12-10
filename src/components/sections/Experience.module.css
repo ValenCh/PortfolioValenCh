@@ -116,6 +116,12 @@
   color: var(--on-surface-variant);
 }
 .interests { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.langs { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.langs li {
+  font-size: var(--fs-body-sm);
+  line-height: 1.55;
+  color: var(--on-surface-variant);
+}
 
 @media (hover: hover) and (pointer: fine) {
   .link:hover svg { transform: translateX(3px); }

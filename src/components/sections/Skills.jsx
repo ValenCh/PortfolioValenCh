@@ -21,7 +21,7 @@ const DEFAULT_W = 736; // ancho del prerender: el cliente recalcula al medir
 // Puentes punteados entre categorías (se omiten si falta alguna tecnología).
 const BRIDGES = [
   ['JavaScript', 'Node.js'],
-  ['C', 'Linux'],
+  ['Python', 'SQL'],
 ];
 const layoutMap = (w) => layoutConstellations(branches, w, BRIDGES);
 
