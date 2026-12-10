@@ -3,10 +3,12 @@
 // IMPORTANTE (Proyectos/Remiseria/Importante.txt): el proyecto tiene fin
 // comercial; no se menciona el nombre de la empresa. Las capturas se
 // regeneraron desde los HTML con la marca neutralizada.
+// Stack implementado: exportaciones de repomix del backend, la app y el panel
+// web (Proyectos/Remiseria/*.xml), revisadas el 2026-12-08.
 
 export default {
   slug: 'remiseria',
-  order: 2,
+  order: 1,
   year: '2026',
   // En desarrollo: se muestra con candado y sin caso de estudio.
   locked: true,
@@ -15,13 +17,13 @@ export default {
   theme: { accent: '#ff6b5e', glow: 'rgba(255, 107, 94, 0.2)' },
 
   card: {
-    badge: { es: 'Diseño v0.1 + prototipos', en: 'Design v0.1 + prototypes' },
-    detailLabel: { es: 'Detalle técnico (UTN FRLP)', en: 'Technical detail (UTN FRLP)' },
+    badge: { es: 'Cliente real · equipo de 5', en: 'Real client · team of 5' },
+    detailLabel: { es: 'Detalle técnico (Seminario Integrador · UTN FRLP)', en: 'Technical detail (Capstone seminar · UTN FRLP)' },
     detail: {
-      es: 'Tres interfaces (pasajero, conductor y administración). Asignación por cercanía con consultas espaciales de MySQL (ST_Distance_Sphere, índices R-Tree).',
-      en: 'Three interfaces (passenger, driver and admin). Proximity dispatch with MySQL spatial queries (ST_Distance_Sphere, R-Tree indexes).',
+      es: 'API REST en Laravel con colas de trabajo (asignación de conductor, cobro automático), tiempo real con WebSockets, pagos con Mercado Pago y datos geográficos en MySQL. App en React Native (Android) y panel web en React con TypeScript.',
+      en: 'A Laravel REST API with job queues (driver dispatch, automatic charging), real-time updates over WebSockets, Mercado Pago payments and geographic data in MySQL. A React Native (Android) app and a React + TypeScript web panel.',
     },
-    stack: ['React Native', 'React', 'Laravel', 'MySQL'],
+    stack: ['Laravel', 'MySQL', 'React', 'React Native', 'TypeScript'],
   },
 
   tagline: {
@@ -29,25 +31,28 @@ export default {
     en: 'An in-house system for a car service company to manage ride requests, fares and GPS tracking without relying on third-party platforms.',
   },
   summary: {
-    es: 'Proyecto académico en equipo: análisis y diseño de un sistema con app para pasajeros, app para conductores y panel de administración. Incluye casos de uso por módulo, modelo de datos, elección de arquitectura y prototipos de interfaz.',
-    en: 'Academic team project: analysis and design of a system with a passenger app, a driver app and an admin panel. It includes use cases per module, the data model, architecture choices and interface prototypes.',
+    es: 'Proyecto académico en equipo para un cliente real: un sistema con app para pasajeros y conductores y un panel de administración, desde el análisis y el diseño hasta la implementación, que está casi terminada.',
+    en: 'An academic team project for a real client: a system with a passenger and driver app and an admin panel, taken from analysis and design to an implementation that is nearly finished.',
   },
   context: {
-    es: 'Proyecto académico de la carrera de Ingeniería en Sistemas de Información (UTN FRLP), con un caso real como cliente.',
-    en: 'Academic project for the Information Systems Engineering degree (UTN FRLP), with a real business as the client case.',
+    es: 'Seminario Integrador de la carrera (UTN FRLP), con una remisería real como cliente. Si al cliente le sirve, el equipo se la va a vender.',
+    en: 'The degree’s capstone seminar (UTN FRLP), with a real ride-dispatch company as the client. If it works for them, the team will sell it to them.',
   },
   status: {
-    es: 'Etapa de análisis y diseño (versión 0.1) con prototipos de interfaz de alta fidelidad.',
-    en: 'Analysis and design stage (version 0.1) with high-fidelity interface prototypes.',
+    es: 'Casi terminada: versión Android lista, iOS pendiente; faltan algunas conexiones y definir el hosting.',
+    en: 'Nearly finished: the Android version is ready, iOS is pending; a few integrations and the hosting decision remain.',
   },
-  // PENDIENTE: detallar qué partes hizo Valentino dentro del equipo.
-  role: null,
+  // Confirmado por el autor (2026-12-08).
+  role: {
+    es: 'Participé en el backend, el panel web y la app móvil, programando con asistencia de IA. La arquitectura y el motor de base de datos los definió el equipo.',
+    en: 'I worked on the backend, the web panel and the mobile app, writing code with AI assistance. The team chose the architecture and the database engine.',
+  },
   team: { es: 'Equipo de 5 integrantes', en: 'Team of 5' },
 
-  stack: ['React Native', 'React', 'Laravel', 'MySQL', 'NGINX', 'Docker', 'Linux'],
+  stack: ['Laravel', 'MySQL', 'Redis', 'React', 'TypeScript', 'React Native', 'Docker'],
   stackNote: {
-    es: 'Tecnologías elegidas y justificadas en el documento de diseño; la implementación todavía no comenzó.',
-    en: 'Technologies chosen and justified in the design document; implementation has not started yet.',
+    es: 'Stack de la implementación actual. Las imágenes son los prototipos de diseño: la versión real no se muestra hasta que el cliente lo decida.',
+    en: 'Stack of the current implementation. The images are the design prototypes: the real version stays private until the client decides.',
   },
 
   problem: {
@@ -130,8 +135,8 @@ export default {
 
   architecture: {
     caption: {
-      es: 'Arquitectura propuesta: tres clientes contra una API única detrás de un proxy inverso.',
-      en: 'Proposed architecture: three clients talking to a single API behind a reverse proxy.',
+      es: 'Tres clientes contra una API única detrás de un proxy inverso.',
+      en: 'Three clients talking to a single API behind a reverse proxy.',
     },
     cols: 4,
     rows: 3,
@@ -144,7 +149,7 @@ export default {
       { id: 'queue', x: 2, y: 0, label: { es: 'Colas', en: 'Queues' }, detail: { es: 'despacho, facturas', en: 'dispatch, invoices' } },
       { id: 'ws', x: 2, y: 2, label: 'WebSockets', detail: { es: 'alertas en vivo', en: 'live alerts' } },
       { id: 'db', x: 3, y: 1, label: 'MySQL', detail: { es: 'InnoDB + espacial', en: 'InnoDB + spatial' }, main: true },
-      { id: 'vps', x: 3, y: 2, label: 'VPS', detail: 'Ubuntu + Docker' },
+      { id: 'vps', x: 3, y: 2, label: { es: 'Servidor', en: 'Server' }, detail: { es: 'Docker · hosting por definir', en: 'Docker · hosting TBD' } },
     ],
     edges: [
       { from: 'pax', to: 'nginx' },

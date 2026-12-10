@@ -54,7 +54,7 @@ Los tests (`*.test.js`) están junto a la lógica que prueban: `projects/helix.t
 ## Agregar un proyecto
 
 1. Copiar las capturas a `public/media/projects/<slug>/` como `<nombre>-<ancho>.webp` (por ejemplo 360/540/780 para móvil y 640/1024/1440 para escritorio).
-2. Crear `src/data/projects/<slug>.js` tomando como modelo `automotores.js`. Con `locked: true` se muestra con candado y sin caso de estudio.
+2. Crear `src/data/projects/<slug>.js` tomando como modelo `automotores.js`. Con `locked: true` se muestra con candado y sin caso de estudio. Para una sola imagen que no es captura de pantalla, usar `cover.layout: 'single'`; sin capturas, `cover.media: []` muestra "Capturas en preparación". En el caso de estudio cada captura se muestra dentro de un dispositivo: lo define `device` del grupo de `gallery` (`phone`, `tablet`, `browser`/`laptop`, `desktop`, `frame`) o, para una captura puntual, `device` en el ítem; sin ninguno se deduce de la proporción de la imagen.
 3. `npm run build`. El proyecto aparece en el carrusel, en el buscador, en el caso de estudio y en las constelaciones de Skills, cruzado por su `stack`.
 
 ## Documentación

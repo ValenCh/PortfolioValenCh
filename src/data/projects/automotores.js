@@ -5,7 +5,7 @@
 
 export default {
   slug: 'automotores',
-  order: 4,
+  order: 6,
   year: '2022',
   kind: 'personal',
   title: 'Automotores',

@@ -83,6 +83,50 @@
 }
 .overlay img { border-radius: 14px; }
 
+/* Una sola imagen (gráfico o captura sin marco de dispositivo). */
+.shot {
+  left: 50%;
+  top: 50%;
+  width: 74%;
+  max-width: 520px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #3a3a42;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  transform: translate(-50%, -50%) translate3d(calc(var(--px) * -8px), calc(var(--py) * -6px), 0);
+  transition: transform 240ms var(--ease-surface);
+}
+.shot img { display: block; }
+
+/* Proyecto sin capturas todavía. */
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 1px solid var(--outline-variant);
+  background: rgba(16, 16, 20, 0.6);
+}
+.emptyLabel {
+  font-family: var(--font-label);
+  font-size: var(--fs-label-md);
+  letter-spacing: 0.04em;
+  color: var(--on-surface-variant);
+}
+
 /* Proyecto en desarrollo: capturas desenfocadas bajo un candado. */
 .locked .scene {
   filter: blur(6px) saturate(0.8) brightness(0.85);
@@ -150,6 +194,11 @@
 .compact .overlay img, .compact.phones .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .compact.phones .front { width: auto; max-width: none; height: 86%; top: 7%; aspect-ratio: 790 / 1698; transform: translateX(-88%) translate3d(calc(var(--px) * 14px), calc(var(--py) * 10px), 40px); }
 .compact.phones .back { width: auto; max-width: none; height: 76%; top: 12%; aspect-ratio: 790 / 1698; transform: translateX(14%) translate3d(calc(var(--px) * -10px), calc(var(--py) * -8px), 0) rotate(4deg); }
+/* Imagen única: el marco toma la proporción real (--r, desde Cover.jsx) y
+   ocupa todo lo que permite la placa, sin franjas vacías ni recortes. */
+.compact { container-type: size; }
+.compact .shot { --r: 1.6; width: min(86cqw, calc(80cqh * var(--r))); max-width: none; height: auto; aspect-ratio: var(--r); }
+.compact .shot img { width: 100%; height: 100%; object-fit: cover; }
 .compact .phone { border-radius: 16px; padding: 4px; }
 .compact .phone img { border-radius: 12px; }
 .compact .lock { gap: 8px; padding: 12px; background: radial-gradient(60% 60% at 50% 50%, rgba(16, 16, 20, 0.45) 0%, rgba(16, 16, 20, 0.2) 100%); }

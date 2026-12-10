@@ -4,17 +4,17 @@
 
 export default {
   slug: 'omninode',
-  order: 1,
+  order: 2,
   year: '2026',
   // En desarrollo: se muestra con candado y sin caso de estudio.
   locked: true,
-  kind: 'research',
+  kind: 'personal',
   title: 'OmniNode',
   theme: { accent: '#aebcff', glow: 'rgba(174, 188, 255, 0.22)' },
 
   card: {
     badge: { es: 'Prototipo Android', en: 'Android prototype' },
-    detailLabel: { es: 'Detalle técnico (LINSI · UTN FRLP)', en: 'Technical detail (LINSI · UTN FRLP)' },
+    detailLabel: { es: 'Detalle técnico (prototipo Android)', en: 'Technical detail (Android prototype)' },
     detail: {
       es: 'Calcula un Security Score (0–100), filtra tráfico con una VPN local sobre una interfaz TUN (Android VpnService) y contrasta resoluciones DNS con DNS over HTTPS (DoH).',
       en: 'Computes a Security Score (0–100), filters traffic through a local VPN over a TUN interface (Android VpnService) and cross-checks DNS answers against DNS over HTTPS (DoH).',
@@ -27,25 +27,28 @@ export default {
     en: 'A defensive mobile framework that scores the risk of a Wi-Fi network on connection and detects Man-in-the-Middle attacks without root.',
   },
   summary: {
-    es: 'Proyecto de investigación aplicada en el LINSI (UTN FRLP). Calcula un Security Score de la red, filtra tráfico con una VPN local sobre una interfaz TUN y compara resoluciones DNS contra DNS over HTTPS para detectar manipulaciones.',
-    en: 'Applied research project at LINSI (UTN FRLP). It computes a network Security Score, filters traffic through a local VPN over a TUN interface and cross-checks DNS answers against DNS over HTTPS to detect tampering.',
+    es: 'Proyecto personal, a partir de una idea propia. Calcula un Security Score de la red, filtra tráfico con una VPN local sobre una interfaz TUN y compara resoluciones DNS contra DNS over HTTPS para detectar manipulaciones.',
+    en: 'A personal project based on my own idea. It computes a network Security Score, filters traffic through a local VPN over a TUN interface and cross-checks DNS answers against DNS over HTTPS to detect tampering.',
   },
   context: {
-    es: 'Investigación aplicada y desarrollo experimental (I+D) en el LINSI — Laboratorio de Investigación en Nuevas Tecnologías / Ciberseguridad, UTN Facultad Regional La Plata.',
-    en: 'Applied research and experimental development (R&D) at LINSI — New Technologies / Cybersecurity Research Lab, UTN La Plata Regional Faculty.',
+    es: 'Proyecto personal: la idea, la investigación de factibilidad y el prototipo son míos. Lo voy a proponer como proyecto de investigación en 2027.',
+    en: 'A personal project: the idea, the feasibility research and the prototype are mine. I plan to propose it as a research project in 2027.',
   },
   status: {
-    es: 'En desarrollo: especificación técnica completa y prototipo funcionando en Android.',
-    en: 'In progress: full technical specification and a working Android prototype.',
+    es: 'En pausa: prototipo funcional en Android (mide la seguridad de la red, activa la VPN local, muestra detalles y alertas).',
+    en: 'On hold: a working Android prototype (scores the network, turns on the local VPN, shows details and alerts).',
   },
-  // PENDIENTE: describir la participación concreta de Valentino en el proyecto.
-  role: null,
+  // Confirmado por el autor (2026-12-08): idea e investigación propias; código escrito con IA.
+  role: {
+    es: 'Idea, investigación de factibilidad y desarrollo del prototipo, con el código escrito con asistencia de IA.',
+    en: 'Idea, feasibility research and prototype development, with the code written with AI assistance.',
+  },
   team: null,
 
-  stack: ['Kotlin', 'Android VpnService', 'DNS over HTTPS', 'SQLite', 'Swift'],
+  stack: ['Kotlin', 'Android VpnService', 'DNS over HTTPS', 'SQLite'],
   stackNote: {
-    es: 'Stack definido en la especificación técnica. Android es la plataforma del prototipo actual; iOS (Swift + NetworkExtension) está planificado.',
-    en: 'Stack defined in the technical specification. Android is the current prototype platform; iOS (Swift + NetworkExtension) is planned.',
+    es: 'Stack del prototipo actual en Android. Una versión para iOS (Swift + NetworkExtension) quedó planificada en la especificación técnica.',
+    en: 'Stack of the current Android prototype. An iOS version (Swift + NetworkExtension) is planned in the technical specification.',
   },
 
   problem: {
