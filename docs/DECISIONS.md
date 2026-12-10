@@ -13,6 +13,7 @@ Fuentes: código y comentarios, historial de Git, notas locales no versionadas (
 - [Skills](#skills)
 - [Sobre mí](#sobre-mí)
 - [Contacto y seguridad](#contacto-y-seguridad)
+- [Contenido y perfil](#contenido-y-perfil)
 
 ## Plataforma y build
 
@@ -109,7 +110,7 @@ El autor pidió que escale a más tecnologías y categorías. `layoutConstellati
 **D21. Grilla hexagonal con desorden determinista para cada constelación.**
 Una espiral de ángulo áureo daba columnas verticales. La grilla hexagonal reparte las tecnologías en todas las direcciones alrededor de la principal. El desorden sale de un hash del nombre: es estable entre renders y entre el servidor y el cliente.
 
-**D22. Aristas: árbol de expansión mínima + un lazo, y solo dos puentes entre categorías.**
+**D22. Aristas: árbol de expansión mínima + un lazo, y solo dos puentes entre categorías.** (Hoy JavaScript–Node.js y Python–SQL; C–Linux se quitó al sacar C de Skills, ver D31).
 El autor pidió que se leyeran como constelaciones, no como una cadena continua. El árbol penaliza las líneas que cruzan nombres.
 
 **D23. Ficha `sticky` en lugar de scroll interno.**
@@ -133,3 +134,36 @@ Reemplaza el login con Google de la v2. La clave secreta vive solo en EmailJS. L
 
 **D28. Remisería sin nombre de la empresa.**
 El proyecto tiene fin comercial. Las capturas se regeneraron con la marca neutralizada (cabecera de `src/data/projects/remiseria.js`).
+
+## Contenido y perfil
+
+Revisión del 2026-12-08, hecha a partir de una investigación de mercado (`docs/PORTFOLIO_CAREER_RESEARCH.md`), una entrevista con el autor (`docs/PROFILE_INTERVIEW_NOTES.md`) y una propuesta que el autor validó con correcciones (`docs/PROFILE_PROPOSAL.md`).
+
+**D29. Título "Estudiante de Ingeniería en Sistemas" y posicionamiento en IA aplicada.**
+La propuesta decía "Desarrollador trainee · IA aplicada". El autor lo corrigió porque no lo representaba. La IA aplicada va en la bajada, en las ideas de Sobre mí y en los chips del hero. Se aplica igual en `index.html` (título y metadatos) y en el JSON-LD de `entry-server.jsx`, que ya no tiene `jobTitle`.
+
+**D30. Honestidad sobre el uso de IA.**
+El autor programa la mayor parte con asistencia de IA. Los textos lo dicen ("programo con asistencia de IA; mi parte está en decidir qué construir, revisar el código y comprobar que funcione") en lugar de atribuirle código escrito a mano.
+
+**D31. Niveles de Skills: autonomía, no dominio.**
+`practice`, `working` y `learning` se muestran como "Con autonomía", "Con asistencia de IA" y "En aprendizaje", según la autoevaluación del autor. Se quitaron SASS, Java, C y VS Code (no los usa o no los recuerda) y se agregó una categoría de IA aplicada. Para cumplir los tests de `constellation.test.js` sin tocarlos, cada categoría tiene 4 o más tecnologías bien repartidas: Python pasó a IA aplicada; Docker y Linux, a "Herramientas y entorno"; y "Structured outputs" se llamó "Prompting" (el nombre largo hacía de la categoría una cadena a 720 px).
+
+**D32. Proyectos: qué entra y en qué orden.**
+Orden pedido por el autor: remisería, OmniNode, Qubitor, agente, portfolio y Automotores. Se quitaron la experiencia freelance (no existió), TeamBoard y el trabajo de campo. El paper sobre pgbouncer quedó afuera (el código lo escribió la IA y el resultado de la presentación no está confirmado). Qubitor se presenta como trabajo de un equipo de 5, con las partes del autor (módulo de integración con GitHub, triage con IA y correcciones de la auditoría final).
+
+**D33. `Cover` con capa `single` y estado vacío.**
+Qubitor tiene una sola imagen (no es captura de escritorio ni de teléfono) y el agente todavía no tiene capturas. `layout: 'single'` muestra una imagen contenida; con `media: []` aparece "Capturas en preparación". `CaseStudy` omite la galería si está vacía. Así no se inventan capturas.
+
+**D34. Privacidad.**
+Sin promedio, sin nombres de compañeros y sin mención al LINSI hasta que el autor lo autorice. La remisería cliente no se nombra (D28). El repositorio de Qubitor está en la cuenta de una compañera: el autor pidió enlazarlo, y su nombre de usuario de GitHub aparece en la URL (ver KNOWN_ISSUES A12).
+
+**D35. `og.png` regenerada desde el hero real.**
+La imagen anterior decía "Disponible para trabajar · Construyo experiencias web…". Se reemplazó con una captura 1200×630 del hero actual en español, sin header ni chips. No hay script que la genere: si cambia el hero, hay que volver a capturarla.
+
+
+**D36. Sobre mí: columna de texto 6/12 desde 1200 px.**
+Con el texto de perfil nuevo, el bloque terminaba 946 px debajo del inicio de la sección y no entraba en una pantalla de unos 900 px de alto (el autor lo vio a 1912×902). Se bajó el aire superior de la columna (72 → 32 px) y, desde 1200 px, el texto ocupa 6 de 12 columnas (antes 5): el bloque termina en unos 751 px, a la par del retrato. Debajo de 1200 px se mantiene 5/7 porque con 6/6 el retrato bajaría de 520 px y sus ideas pasarían a mostrarse solo como íconos (`@container (max-width: 520px)` en `Statue.module.css`).
+
+**D37. Caso de estudio como ficha compacta con mockups 3D.**
+El diálogo anterior era una página larga (tagline, resumen, datos, problema, objetivo, funcionalidades, arquitectura, galería con pestañas, decisiones, stack, "siguiente") a pantalla casi completa: había que recorrer mucho para entender un proyecto y la galería mostraba las capturas en rectángulos. Ahora es un modal centrado (≤ 1120 px, alto ≤ 100dvh − márgenes) con cabecera y barra inferior fijas y **un solo contenedor de scroll**: cabecera (n.º de proyecto, año, tipo/equipo, estado), información + capturas en dos columnas (una debajo de 900 px), bloques 01 Problema / 02 Solución y arquitectura / 03 Rol y contexto (se omiten los vacíos), y un "Detalle técnico completo" plegable con el resumen, las funcionalidades, las decisiones y la nota de stack, para no perder información. La barra inferior reúne demo, repositorio y anterior/siguiente (solo no bloqueados, circular). Debajo de 720 px ocupa toda la pantalla y la navegación queda en íconos de 44 px.
+Las capturas se muestran una a la vez dentro de un dispositivo dibujado con CSS 3D (`DeviceMockup`: teléfono, tablet, notebook, monitor o marco neutro), sin dependencias nuevas. La pantalla toma la proporción exacta de la imagen (no se deforma ni se recorta) y el conjunto se dimensiona con container queries para no desbordar. Inclinación leve en reposo que se endereza al pasar el cursor; la inclinación que sigue al puntero no corre con movimiento reducido ni en táctil. El dispositivo lo decide `projects/device.js`: `device` de la captura › `device` del grupo (`browser` = notebook) › proporción › marco neutro. La tarjeta de Qubitor usa `device: 'frame'` porque es un recorte de la interfaz, no una pantalla completa.
