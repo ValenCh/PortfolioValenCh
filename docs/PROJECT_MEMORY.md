@@ -7,9 +7,9 @@
 | Fecha de esta documentación | 2026-12-08 |
 | Rama inspeccionada | `cvV3` (upstream configurado: `origin/main`) |
 | Commits del rediseño | `6a27805` Sobre mí · `b425576` Proyectos · `1bc90b7` Skills · `128e8f2` responsive de Contacto/Experiencia; después, el commit de README, `.gitignore` y esta memoria (2026-12-08). Base anterior: `8a88b94` (2026-12-06) |
-| Estado del árbol | Limpio al cerrar esta memoria: todo el rediseño está confirmado en `cvV3` |
+| Estado del árbol | Rediseño confirmado en `cvV3`. Encima, **sin commit** (el autor no lo autorizó todavía): la revisión del contenido profesional del 2026-12-08 (textos, proyectos Qubitor y agente, `og.png`, ajustes de `Cover`, `CaseStudy`, `Experience` y `Skills`) |
 | Producción | `origin/main` está en `22df12f` (v2). La V3 **no está publicada**: `cvV3` va 15 commits por delante de `origin/main` y no se hizo push (por decisión del autor) (según `git branch -vv`). El sitio en línea no se revisó en esta auditoría |
-| Validaciones al documentar | `npm run lint` sin errores · `npm test` 14/14 · `npm run build` correcto (2026-12-08) |
+| Validaciones al documentar | `npm run lint` sin errores · `npm test` 14/14 · `npm run build` correcto (2026-12-08, también después de la revisión de contenido) |
 
 Las fechas de implementación de cada cambio están en el historial de Git (lo confirmado) o en [ROADMAP.md](ROADMAP.md) (lo pendiente de confirmar).
 
@@ -25,13 +25,15 @@ Las fechas de implementación de cada cambio están en el historial de Git (lo c
 
 **Confirmado** (por `index.html`, `src/data/portfolioData.js`, `README.md` y `entry-server.jsx`):
 
-- Portfolio personal de **Valentino Chiappini**, desarrollador web y estudiante de Ingeniería en Sistemas de Información (UTN FRLP, La Plata, Argentina). URL configurada: `https://portfoliovalench.web.app` (Firebase Hosting, proyecto `portfoliovalench`).
+- Portfolio personal de **Valentino Chiappini**, estudiante de Ingeniería en Sistemas de Información (UTN FRLP, La Plata, Argentina). Título visible: "Estudiante de Ingeniería en Sistemas"; posicionamiento: IA aplicada (integra modelos de lenguaje y desarrolla con asistencia de IA, revisando y probando el resultado). URL configurada: `https://portfoliovalench.web.app` (Firebase Hosting, proyecto `portfoliovalench`).
 - Sitio de una sola página, bilingüe ES/EN (prerender en español), con secciones: Hero, Sobre mí, Proyectos, Experiencia, Skills y Contacto, más un caso de estudio por proyecto (diálogo) y una paleta de comandos (Ctrl/⌘ K).
-- Muestra 4 proyectos reales: OmniNode (investigación I+D, bloqueado), App de remisería (equipo, bloqueado), Este portfolio y Automotores (publicados).
-- Contacto directo con formulario (EmailJS + reCAPTCHA v2), email, GitHub y LinkedIn. `personal.available: true` ("Disponible para trabajar").
+- Muestra 6 proyectos reales, en este orden (`order`): App de remisería (cliente real, equipo de 5, bloqueado), OmniNode (personal, prototipo Android en pausa, bloqueado), Qubitor (equipo de 5, publicado, con demo y repositorio), Agente de trading simulado (individual, con ilustración y captura de terminal), Este portfolio y Automotores.
+- Contacto directo con formulario (EmailJS + reCAPTCHA v2), email, GitHub y LinkedIn. `personal.available: true`; el hero dice "Busco pasantía, trainee o junior · part-time · remoto o La Plata".
 - Sistema visual "Dark Editorial Minimalism + Ambient Generative Design" (`src/styles/tokens.css`, que cita el documento de diseño en `../Diseño/`).
 
-**Según documentación local no versionada** (`auditoria/12-contexto-para-segunda-sesion.md`, 2026-12-05): el objetivo es conseguir el **primer empleo formal** como desarrollador (frontend/web), con intereses en automatización, IA y ciberseguridad. Público: reclutadores técnicos y no técnicos y potenciales clientes.
+**Objetivo** (confirmado por el autor el 2026-12-08): busca una pasantía, un puesto trainee o junior **part-time**, remoto o en La Plata. Intereses: IA aplicada, frontend, infraestructura y ciberseguridad. Público: reclutadores técnicos y no técnicos.
+
+**Restricciones de contenido pedidas por el autor**: no se publican datos personales ni de terceros sin su autorización; la empresa cliente de la remisería no se nombra (solo "aplicación de remisería"); el trabajo en equipo no se presenta como propio.
 
 **Inferencia** (no documentada como objetivo explícito): el sitio funciona también como muestra técnica en sí mismo (3D, animación, rendimiento, accesibilidad); por eso "Este portfolio" figura como proyecto.
 
@@ -77,16 +79,16 @@ Verificado (CDP, 2026-12): 1917×905, 1534×724, 1440×900, 1366×768, 1280×800
 
 ### Experiencia — I
 
-`sections/Experience.jsx`. Línea de tiempo de 4 hitos (`experience.items`: freelance, omninode, utn, frontend), con línea ámbar que se llena con ScrollTrigger y botón "Ver proyecto" (`onOpenProject`) en los hitos con `project`. Columna "Ahora mismo" en `SpotlightCard`.
+`sections/Experience.jsx`. Línea de tiempo de 4 hitos (`experience.items`: remiseria, qubitor, utn, frontend), con línea ámbar que se llena con ScrollTrigger y botón "Ver proyecto" (`onOpenProject`) en los hitos con `project`. Columna "Ahora mismo" en `SpotlightCard`, con áreas de interés e idiomas (`now.languagesLabel`, `now.languages`: español nativo, inglés B1 de Cambridge).
 
 ### Skills: constelaciones técnicas — V (rediseñada en `1bc90b7`)
 
-Archivos: `sections/Skills.jsx`, `Skills.module.css`, `skills/constellation.js` (+ `constellation.test.js`). Datos: `skills.branches` (3 categorías: Interfaz, Lenguajes y lógica, Herramientas; 14 tecnologías con `tier` `practice` / `working` / `learning`).
+Archivos: `sections/Skills.jsx`, `Skills.module.css`, `skills/constellation.js` (+ `constellation.test.js`). Datos: `skills.branches` (4 categorías: IA aplicada, Interfaz, Backend y datos, Herramientas y entorno; 17 tecnologías con `tier` `practice` / `working` / `learning`, que se muestran como "Con autonomía", "Con asistencia de IA" y "En aprendizaje").
 
 - **Escritorio (> 1080 px)**: mapa a la izquierda (8/12 columnas) y ficha a la derecha (4/12).
   - Cada categoría es una **constelación propia**. La tecnología de mayor experiencia va al centro y las demás ocupan las celdas libres más cercanas de una grilla hexagonal con leve desorden determinista. Ninguna caja (estrella, nombre y estado) se superpone.
   - Las líneas son un árbol de expansión mínima con penalización por cruzar nombres, más un único cierre de lazo si la categoría tiene 4 o más tecnologías.
-  - Entre categorías hay solo dos "puentes" punteados (JavaScript–Node.js, C–Linux). Un puente se omite si falta alguna de sus tecnologías.
+  - Entre categorías hay solo dos "puentes" punteados (JavaScript–Node.js, Python–SQL). Un puente se omite si falta alguna de sus tecnologías.
   - Con 600 px o más por celda, el título de la categoría va a un costado (columna de 216 px). Si el mapa midiera 1240 px o más (`GRID.twoColsFrom`), la grilla pasaría a 2 columnas. Hoy no ocurre: el contenido tiene un máximo de 1200 px y el mapa ronda los 720–830 px.
   - El alto del mapa sale de los datos (`--map-h`). No hay posiciones fijas: escala con más tecnologías y categorías (está testeado con datos sintéticos).
 - **Ficha**: categoría, contador y flechas; nombre; nivel; "Qué es y qué resuelve"; "Para qué la uso"; "Proyectos donde aparece".
@@ -106,7 +108,7 @@ Verificado (CDP, 2026-12-08): sin superposiciones ni desbordes a 1917×905, 1534
 
 ### Caso de estudio — I
 
-`projects/CaseStudy.jsx`. `<dialog>` modal (`useDialog`: foco atrapado, Escape, retorno del foco, scroll bloqueado). Problema, objetivo, funcionalidades, decisiones, arquitectura, galería por dispositivos con pestañas, enlaces y "siguiente proyecto" (solo entre no bloqueados).
+`projects/CaseStudy.jsx`. `<dialog>` modal (`useDialog`: foco atrapado, Escape, clic fuera, retorno del foco, scroll bloqueado) con forma de ficha compacta (D37): cabecera fija, información + capturas en un mockup 3D del dispositivo que representan (`DeviceMockup` + `device.js`), bloques Problema / Solución y arquitectura / Rol y contexto, detalle técnico completo plegable y barra inferior con demo, repositorio y anterior/siguiente (solo entre no bloqueados). Sin capturas muestra "Capturas en preparación".
 
 ### Paleta de comandos — I
 
@@ -146,7 +148,8 @@ Fuente: `src/styles/tokens.css` (consolidado), estilos de cada módulo y pedidos
 ## Estado actual (resumen)
 
 - **Hecho, verificado y confirmado en Git (sin push)**: rediseño de la estatua, carrusel en hélice de Proyectos (2.ª iteración + ajuste a la ventana), Skills como constelaciones con ficha fija. Tests y build pasan.
-- **Pendiente del autor**: hacer push y publicar la V3 (no se hace sin su autorización), completar contenido personal (CV, roles, repositorio de Automotores) y configurar EmailJS en su panel.
+- **Hecho y verificado, sin commit**: revisión del contenido profesional (2026-12-08). CDP a 1440×900 y 390×844 en ES y EN, con los casos de Qubitor y del agente; sin desborde horizontal.
+- **Pendiente del autor**: autorizar el commit de la revisión de contenido; hacer push y publicar la V3 (no se hace sin su autorización), completar contenido personal (CV, capturas de Qubitor y del agente, repositorio de Automotores) y configurar EmailJS en su panel.
 - **Sin verificar**: dispositivos reales (Safari iOS, Android), lectores de pantalla reales y Lighthouse sobre el estado actual.
 
 Lista completa y prioridades en [ROADMAP.md](ROADMAP.md); problemas en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

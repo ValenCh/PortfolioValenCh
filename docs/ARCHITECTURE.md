@@ -86,7 +86,7 @@ cvValen/
       layout/                 Navbar, Footer
       sections/               Hero, About, Projects, Experience, Skills, Contact
       about/                  Statue.jsx, bustScene.js (three), orbit.js (proyección compartida)
-      projects/               Cover, CaseStudy, helix.js (+test), planetScene.js (three)
+      projects/               Cover, CaseStudy, DeviceMockup, device.js (+test), helix.js (+test), planetScene.js (three)
       skills/                 constellation.js (+test)
       command/                CommandPalette (carga diferida)
       ui/                     Button, Icon, Picture, Reveal, BackgroundCanvas, SpotlightCard (+spotlight.js)
@@ -107,7 +107,7 @@ Carpetas locales ignoradas por Git (existen solo en la máquina del autor): `aud
 | `media.js` | `media(id)` → `{ src, srcSet, width, height, portrait }` | `ui/Picture.jsx` |
 | `t.js` | `t(value, lang)`: resuelve `{ es, en }` (cae a `es`), deja pasar invariantes | `LanguageContext` |
 
-**Esquema de un proyecto** (claves reales de los 4 archivos): `slug`, `order`, `year`, `locked?`, `kind` (`research` / `team` / `personal`, etiquetas en `kinds`), `title`, `theme { accent, glow }`, `card { badge, detailLabel, detail, stack }`, `tagline`, `summary`, `context`, `status`, `role`, `team`, `stack` (nombres idénticos a los de skills para el cruce), `stackNote?`, `problem`, `goal`, `features`, `decisions`, `architecture`, `cover { layout, media[] }`, `gallery[] { id, label, device, items[] { media, alt, caption } }`, `links { repo, demo }`. Los textos son `{ es, en }`; los ids de `media` apuntan a `public/media/<id>-<ancho>.webp`.
+**Esquema de un proyecto** (claves reales de los 4 archivos): `slug`, `order`, `year`, `locked?`, `kind` (`research` / `team` / `personal`, etiquetas en `kinds`), `title`, `theme { accent, glow }`, `card { badge, detailLabel, detail, stack }`, `tagline`, `summary`, `context`, `status`, `role`, `team`, `stack` (nombres idénticos a los de skills para el cruce), `stackNote?`, `problem`, `goal`, `features`, `decisions`, `architecture`, `cover { layout, media[] }`, `gallery[] { id, label, device, items[] { media, alt, caption, device? } }` (`device`: `phone` / `tablet` / `laptop` / `desktop` / `frame`; `browser` = `laptop`; el de la captura gana al del grupo y, sin ninguno, se deduce de la proporción), `links { repo, demo }`. Los textos son `{ es, en }`; los ids de `media` apuntan a `public/media/<id>-<ancho>.webp`.
 
 ### Infraestructura (`src/lib/`, `src/hooks/`, `src/context/`)
 
@@ -138,7 +138,8 @@ Todas reciben datos de `portfolioData.js`/`projects` y textos vía `useLanguage(
 
 ### Otros componentes
 
-- `projects/CaseStudy.jsx`: diálogo (`useDialog`) con el caso de estudio completo, galería por pestañas (`role="tablist"`) y "siguiente proyecto" (solo entre no bloqueados). Lo controla `App` con `caseSlug`.
+- `projects/CaseStudy.jsx`: diálogo (`useDialog`) con la ficha del caso de estudio: un único scroll entre cabecera y barra inferior fijas, visor de capturas, bloques 01–03, detalle plegable y anterior/siguiente (solo entre no bloqueados). Lo controla `App` con `caseSlug`.
+- `projects/DeviceMockup.jsx` + `device.js` (+test): dispositivo CSS 3D de cada captura y la regla que lo elige.
 - `projects/Cover.jsx`: composición de capturas reales (`layout`: dos teléfonos o navegador + teléfono), variante `compact` para la placa del carrusel; inclinación con el cursor si hay puntero fino.
 - `command/CommandPalette.jsx`: Ctrl/⌘ K; grupos secciones, proyectos (bloqueados con candado) y acciones (idioma, sonido, copiar email, GitHub, LinkedIn). Se monta solo abierto (lazy).
 - `layout/Navbar.jsx`: isla flotante, píldora que sigue al cursor, scroll‑spy, ES|EN, sonido, ⌘K, "Hablemos", menú móvil.
