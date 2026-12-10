@@ -1,4 +1,22 @@
 {
+  "projects/agentes/ilustracion": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 810
+  },
+  "projects/agentes/terminal-ciclo": {
+    "widths": [
+      640,
+      1024,
+      1344
+    ],
+    "width": 1344,
+    "height": 756
+  },
   "projects/automotores/inicio-escritorio": {
     "widths": [
       640,
@@ -115,6 +133,14 @@
     ],
     "width": 1440,
     "height": 900
+  },
+  "projects/qubitor/resultado-auditoria": {
+    "widths": [
+      480,
+      820
+    ],
+    "width": 820,
+    "height": 622
   },
   "projects/remiseria/admin-carga-manual": {
     "widths": [

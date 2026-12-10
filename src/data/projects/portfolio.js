@@ -3,7 +3,7 @@
 
 export default {
   slug: 'portfolio',
-  order: 3,
+  order: 5,
   year: '2026',
   kind: 'personal',
   title: { es: 'Este portfolio', en: 'This portfolio' },
@@ -11,7 +11,7 @@ export default {
 
   card: {
     badge: { es: 'Publicado', en: 'Live' },
-    detailLabel: { es: 'Detalle técnico (V1 → V2 → V3)', en: 'Technical detail (V1 → V2 → V3)' },
+    detailLabel: { es: 'Detalle técnico', en: 'Technical detail' },
     detail: {
       es: 'Prerender estático, imágenes optimizadas, estatua 3D con carga diferida, animaciones con GSAP y contenido centralizado en datos.',
       en: 'Static prerendering, optimised images, a lazy-loaded 3D statue, GSAP animation and content centralised in data.',
@@ -24,8 +24,8 @@ export default {
     en: 'My personal site, treated as an engineering project: first audited for security, performance, accessibility and SEO, then redesigned.',
   },
   summary: {
-    es: 'Tercera versión del sitio. Parte de la v2, de una auditoría técnica propia y de un sistema visual nuevo: estética editorial oscura, una estatua 3D interactiva en "Sobre mí", un carrusel 3D de proyectos y un árbol de habilidades conectado a los proyectos.',
-    en: 'Third version of the site. It builds on v2, on my own technical audit and on a new visual system: dark editorial look, an interactive 3D statue in "About", a 3D project carousel and a skill tree connected to the projects.',
+    es: 'Tercera versión del sitio. Parte de la v2, de una auditoría técnica propia y de un sistema visual nuevo: estética editorial oscura, una estatua 3D interactiva en "Sobre mí", una hélice de proyectos alrededor de un planeta y constelaciones de tecnologías conectadas a los proyectos.',
+    en: 'Third version of the site. It builds on v2, on my own technical audit and on a new visual system: dark editorial look, an interactive 3D statue in "About", a helix of projects around a planet and technology constellations connected to the projects.',
   },
   context: {
     es: 'Proyecto personal. Cada versión vive en su propia rama (v1, v2, v3).',
@@ -56,14 +56,14 @@ export default {
       },
     },
     {
-      title: { es: 'Carrusel 3D de proyectos', en: '3D project carousel' },
+      title: { es: 'Hélice de proyectos', en: 'Project helix' },
       text: {
         es: 'Navegable con botones, teclado y gestos táctiles; cada proyecto abre un caso de estudio con problema, decisiones, arquitectura y galería.',
         en: 'Navigable with buttons, keyboard and touch gestures; each project opens a case study with problem, decisions, architecture and gallery.',
       },
     },
     {
-      title: { es: 'Árbol de habilidades', en: 'Skill tree' },
+      title: { es: 'Constelaciones de tecnologías', en: 'Technology constellations' },
       text: {
         es: 'Cada tecnología muestra qué es, para qué la uso y en qué proyectos aparece. Esa relación se calcula a partir de los datos de cada proyecto.',
         en: 'Each technology shows what it is, what I use it for and which projects use it. That relationship is computed from each project’s data.',

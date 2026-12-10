@@ -1,0 +1,258 @@
+/* Escenario: define el espacio disponible (container query) y la perspectiva.
+   --r     proporción ancho/alto de la captura (la fija el componente)
+   --sw    ancho de la pantalla, calculado por dispositivo para entrar en el escenario
+   --rx/ry inclinación en reposo; --rest la atenúa al pasar el cursor
+   --tx/ty inclinación extra que sigue al cursor (JS, solo con mouse) */
+.stage {
+  --rx: 6deg;
+  --ry: -12deg;
+  --rest: 1;
+  --tx: 0deg;
+  --ty: 0deg;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 8% 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow, rgba(239, 201, 149, 0.16)), transparent);
+  pointer-events: none;
+}
+
+.rig {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * var(--rest) + var(--ty))) rotateY(calc(var(--ry) * var(--rest) + var(--tx)));
+  transition: transform 700ms var(--ease-surface);
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover { --rest: 0.3; }
+}
+
+/* Pantalla: misma proporción que la imagen → sin deformar ni recortar. */
+.screen {
+  position: relative;
+  display: block;
+  width: var(--sw);
+  aspect-ratio: var(--r);
+  padding: 0;
+  overflow: hidden;
+  background: #050507;
+  border-radius: 4px;
+}
+button.screen { cursor: zoom-in; }
+button.screen:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: shotIn 420ms var(--ease-surface) both;
+}
+@keyframes shotIn {
+  from { opacity: 0; transform: scale(1.015); }
+}
+/* Reflejo del vidrio: se desplaza apenas con la inclinación. */
+.glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.03) 28%,
+    rgba(255, 255, 255, 0) 42%
+  );
+  transform: translateX(calc(var(--tx) * 2));
+  transition: transform 700ms var(--ease-surface);
+}
+
+/* Sombra de apoyo. */
+.floor {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  width: 72%;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ---------- Teléfono y tablet: un cuerpo con bisel uniforme ---------- */
+.body {
+  position: relative;
+  border-radius: var(--body-r);
+  padding: var(--bezel);
+  background: linear-gradient(150deg, #3b3b43 0%, #16161a 22%, #0c0c0f 70%, #26262d 100%);
+  /* Canto lateral (capas de 1 px) + brillo interior + sombra proyectada. */
+  box-shadow:
+    -1px 1px 0 #2c2c33,
+    -2px 2px 0 #222228,
+    -3px 3px 0 #1b1b20,
+    -4px 4px 0 #151519,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    -24px 36px 60px -18px rgba(0, 0, 0, 0.75),
+    -6px 10px 18px -6px rgba(0, 0, 0, 0.55);
+}
+.body .screen { border-radius: calc(var(--body-r) - var(--bezel)); }
+
+.stage[data-device='phone'] {
+  --rx: 4deg;
+  --ry: -16deg;
+  --bezel: 8px;
+}
+.stage[data-device='phone'] .rig { --sw: min(46cqw, calc((90cqh - 2 * var(--bezel)) * var(--r))); }
+.stage[data-device='phone'] .body { --body-r: calc(var(--sw) * 0.17 + var(--bezel)); }
+.stage[data-device='phone'] .floor { width: 34%; }
+/* Botones laterales. */
+.stage[data-device='phone'] .body::before,
+.stage[data-device='phone'] .body::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, #1c1c21, #3a3a42);
+}
+.stage[data-device='phone'] .body::before { top: 20%; height: 9%; }
+.stage[data-device='phone'] .body::after { top: 32%; height: 14%; }
+.island {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--bezel) + var(--sw) * 0.03);
+  width: 30%;
+  height: calc(var(--sw) * 0.075);
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.stage[data-device='tablet'] {
+  --rx: 6deg;
+  --ry: -12deg;
+  --bezel: 14px;
+}
+.stage[data-device='tablet'] .rig { --sw: min(74cqw, calc((88cqh - 2 * var(--bezel)) * var(--r))); }
+.stage[data-device='tablet'] .body { --body-r: clamp(18px, calc(var(--sw) * 0.05 + var(--bezel)), 32px); }
+.stage[data-device='tablet'] .floor { width: 60%; }
+
+.cam {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--bezel, 10px) / 2);
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a66, #08080a 70%);
+}
+
+/* ---------- Notebook: tapa con bisel + base con muesca ---------- */
+.stage[data-device='laptop'] {
+  --rx: 9deg;
+  --ry: -14deg;
+}
+/* Alto total ≈ pantalla (sw / r) + bisel (26 px) + base (3 % de sw + 8 px). */
+.stage[data-device='laptop'] .rig {
+  --sw: min(calc(80cqw - 22px), calc((88cqh - 34px) / (1 / var(--r) + 0.03)));
+}
+.lid {
+  position: relative;
+  padding: 11px 11px 15px;
+  border-radius: 14px 14px 4px 4px;
+  background: linear-gradient(180deg, #1a1a1f, #0b0b0e);
+  box-shadow:
+    0 0 0 1.5px #3a3a42,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    -18px 30px 50px -22px rgba(0, 0, 0, 0.75);
+}
+.lid .cam { top: 6px; width: 4px; height: 4px; }
+.lid .screen { border-radius: 3px; }
+.deck {
+  position: relative;
+  width: calc(var(--sw) * 1.16 + 22px);
+  height: calc(var(--sw) * 0.03 + 8px);
+  border-radius: 2px 2px 40% 40% / 2px 2px 100% 100%;
+  background: linear-gradient(180deg, #5a5a63 0%, #34343b 22%, #1e1e23 70%, #121215 100%);
+  box-shadow: -20px 24px 36px -16px rgba(0, 0, 0, 0.8);
+}
+.deck::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 15%;
+  height: 38%;
+  transform: translateX(-50%);
+  border-radius: 0 0 8px 8px;
+  background: #222227;
+}
+
+/* ---------- Monitor: marco + pie ---------- */
+.stage[data-device='desktop'] {
+  --rx: 4deg;
+  --ry: -12deg;
+}
+/* Alto total ≈ pantalla + marco (26 px) + cuello (9 % de sw) + pie (8 px). */
+.stage[data-device='desktop'] .rig {
+  --sw: min(calc(84cqw - 24px), calc((90cqh - 34px) / (1 / var(--r) + 0.09)));
+}
+.monitor {
+  position: relative;
+  padding: 10px 10px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b1b20, #0c0c0f);
+  box-shadow:
+    0 0 0 1.5px #34343b,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    -20px 30px 50px -22px rgba(0, 0, 0, 0.75);
+}
+.neck {
+  width: calc(var(--sw) * 0.12);
+  height: calc(var(--sw) * 0.09);
+  background: linear-gradient(90deg, #26262c, #45454d 50%, #26262c);
+}
+.foot {
+  width: calc(var(--sw) * 0.36);
+  height: 8px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #4a4a52, #1d1d22);
+  box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Marco neutro (gráficos o capturas sin dispositivo claro) ---------- */
+.stage[data-device='frame'] {
+  --rx: 5deg;
+  --ry: -10deg;
+  --bezel: 7px;
+}
+.stage[data-device='frame'] .rig { --sw: min(calc(84cqw - 2 * var(--bezel)), calc((86cqh - 2 * var(--bezel)) * var(--r))); }
+.stage[data-device='frame'] .body {
+  --body-r: 18px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    -22px 34px 60px -20px rgba(0, 0, 0, 0.75);
+}
+.stage[data-device='frame'] .floor { width: 62%; }

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import Picture from '../ui/Picture';
+import { media as mediaInfo } from '../../data/media';
 import Icon from '../ui/Icon';
 import { projectsSection } from '../../data/portfolioData';
 import styles from './Cover.module.css';
@@ -20,6 +21,12 @@ export default function Cover({ project, interactive = true, priority = false, c
   };
 
   const locked = Boolean(project.locked);
+  // Proporción real de la imagen única: la placa compacta la usa para
+  // dimensionar el marco sin franjas vacías ni recortes.
+  const shotRatio = (id) => {
+    const m = mediaInfo(id);
+    return m ? { '--r': m.width / m.height } : undefined;
+  };
 
   function onMove(e) {
     if (!interactive || locked || e.pointerType !== 'mouse') return;
@@ -44,7 +51,18 @@ export default function Cover({ project, interactive = true, priority = false, c
       onPointerLeave={onLeave}
     >
       <div className={styles.scene}>
-        {layout === 'phones' ? (
+        {!media.length ? (
+          <div className={styles.empty}>
+            <span className={styles.emptyIcon} aria-hidden="true">
+              <Icon name="spark" size={20} />
+            </span>
+            <span className={styles.emptyLabel}>{t(projectsSection.noMedia)}</span>
+          </div>
+        ) : layout === 'single' ? (
+          <figure className={styles.shot} style={shotRatio(media[0])}>
+            <Picture id={media[0]} alt={alt(media[0])} sizes="(max-width: 900px) 72vw, 480px" priority={priority} />
+          </figure>
+        ) : layout === 'phones' ? (
           <>
             <figure className={`${styles.phone} ${styles.back}`}>
               <Picture id={media[1]} alt={alt(media[1])} sizes="170px" priority={priority} />
