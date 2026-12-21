@@ -3,7 +3,7 @@
 // confirmación del autor en la entrevista de perfil (docs/PROFILE_INTERVIEW_NOTES.md).
 // El autor fue responsable del Módulo E: integración con GitHub, triage con IA
 // y webhook. No se nombra a los demás integrantes (pedido del autor).
-// La imagen de portada la aportó el autor.
+// Las capturas (escritorio y móvil, modo demo) las aportó el autor el 2026-12-21.
 
 export default {
   slug: 'qubitor',
@@ -128,26 +128,38 @@ export default {
   },
 
   cover: {
-    layout: 'single',
-    media: ['projects/qubitor/resultado-auditoria'],
+    layout: 'browser-phone',
+    media: ['projects/qubitor/dashboard-escritorio', 'projects/qubitor/resultado-movil'],
   },
 
   gallery: [
     {
-      id: 'result',
-      label: { es: 'Resultado', en: 'Result' },
+      id: 'dashboard',
+      label: { es: 'Dashboard', en: 'Dashboard' },
       device: 'browser',
       items: [
         {
-          media: 'projects/qubitor/resultado-auditoria',
-          // Es una tarjeta recortada de la interfaz, no una pantalla completa:
-          // va en un marco neutro y no dentro de una notebook.
-          device: 'frame',
+          media: 'projects/qubitor/dashboard-escritorio',
           alt: {
-            es: 'Tarjeta de resultado de una auditoría de Qubitor: nota A y Risk Score de 100 sobre 100, con la escala de notas de A a F.',
-            en: 'A Qubitor audit result card: grade A and a Risk Score of 100 out of 100, with the A to F grading scale.',
+            es: 'Dashboard general de Qubitor en modo demo: resultado de la auditoría con nota A y Risk Score de 100 sobre 100, penalización por severidad, abiertos por motor y vistas por área.',
+            en: 'Qubitor general dashboard in demo mode: audit result with grade A and a Risk Score of 100 out of 100, penalty by severity, open findings by engine and views by area.',
           },
-          caption: { es: 'Resultado de una auditoría.', en: 'An audit result.' },
+          caption: { es: 'Dashboard general en escritorio.', en: 'General dashboard on desktop.' },
+        },
+      ],
+    },
+    {
+      id: 'mobile',
+      label: { es: 'Móvil', en: 'Mobile' },
+      device: 'phone',
+      items: [
+        {
+          media: 'projects/qubitor/resultado-movil',
+          alt: {
+            es: 'Resultado de una auditoría de Qubitor en un teléfono: nota A, Risk Score de 100 sobre 100 y escala de notas de A a F.',
+            en: 'A Qubitor audit result on a phone: grade A, a Risk Score of 100 out of 100 and the A to F grading scale.',
+          },
+          caption: { es: 'Resultado de una auditoría en móvil.', en: 'An audit result on mobile.' },
         },
       ],
     },

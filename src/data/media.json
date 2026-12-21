@@ -134,13 +134,22 @@
     "width": 1440,
     "height": 900
   },
-  "projects/qubitor/resultado-auditoria": {
+  "projects/qubitor/dashboard-escritorio": {
     "widths": [
-      480,
-      820
+      640,
+      1024,
+      1440
     ],
-    "width": 820,
-    "height": 622
+    "width": 1440,
+    "height": 691
+  },
+  "projects/qubitor/resultado-movil": {
+    "widths": [
+      360,
+      375
+    ],
+    "width": 375,
+    "height": 821
   },
   "projects/remiseria/admin-carga-manual": {
     "widths": [
