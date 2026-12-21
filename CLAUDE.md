@@ -35,7 +35,7 @@ npm test           # node --test (helix + constellation)
 
 ## Reglas críticas
 
-1. **No hacer commits ni pushes sin autorización explícita.** Ojo: la rama `cvV3` tiene como upstream `origin/main` (producción). Con la configuración actual (`push.default` sin definir = `simple`), un `git push` a secas lo rechaza Git por la diferencia de nombres, pero `git pull` y `git status` comparan contra `main`. El destino de cada push lo decide el autor.
+1. **No hacer commits sin autorización explícita. Nunca hacer push**: lo hace solo el autor (pedido del 2026-12-10). Ojo: la rama `cvV3` tiene como upstream `origin/main` (producción). Con la configuración actual (`push.default` sin definir = `simple`), un `git push` a secas lo rechaza Git por la diferencia de nombres, pero `git pull` y `git status` comparan contra `main`. El destino de cada push lo decide el autor.
 2. **No inventar datos**: proyectos, imágenes, tecnologías, roles, métricas, estados ni descripciones. Lo desconocido queda `null` con un comentario `// PENDIENTE:`.
 3. **No agregar dependencias** sin una justificación técnica real. **No eliminar tests** para que pase el build.
 4. Todo texto visible va en `{ es, en }` y se resuelve con `t()` de `useLanguage()`.

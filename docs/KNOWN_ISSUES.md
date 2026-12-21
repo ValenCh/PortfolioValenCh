@@ -12,7 +12,7 @@ Revisado el 2026-12-08. Antes de "arreglar" algo en Proyectos o Skills, revisar 
 
 | # | Problema | Detalle | Archivos | Estado |
 |---|---|---|---|---|
-| A2 | **V3 no publicada** | Producción = `origin/main` `22df12f` (v2). `cvV3` está 15 commits por delante y sin push | Git | Pendiente del autor |
+| A2 | **V3 no publicada** | Producción = `origin/main` `22df12f` (v2). `cvV3` está 19 commits por delante y sin push (2026-12-10). Solo el autor hace push | Git | Pendiente del autor |
 | A3 | **Upstream de `cvV3` = `origin/main`** | `git pull` en `cvV3` trae `main`; `git status` compara contra `main`. `git push` a secas lo rechaza Git (`push.default` simple), pero un push mal dirigido podría publicar en `main` | `.git/config` | Decisión del autor |
 | A5 | **Variables `VITE_FIREBASE_*` sin uso en `.env` local** | Heredadas de la v2. El código no las lee y `.env.example` no las incluye | `.env` (local) | Limpieza opcional del autor |
 | A6 | **Contenido personal pendiente** | `personal.cv: null` (no aparece el botón de CV); `links.repo: null` en Automotores; Qubitor tiene una sola imagen. Marcados con `// PENDIENTE:`. Los roles de OmniNode y de la remisería ya están completos (2026-12-08); el agente de trading tiene imágenes desde el 2026-12-10 | `src/data/portfolioData.js`, `src/data/projects/*.js` | Bloqueado: falta información real del autor |
@@ -47,7 +47,7 @@ Para no reintroducirlos. Están en los commits `b425576` (Proyectos) y `1bc90b7`
 
 | Síntoma | Causa | Solución | Dónde |
 |---|---|---|---|
-| Portadas de imagen única (Qubitor, agente) chicas y con franjas vacías en la placa del carrusel (2026-12-10, sin commit) | El marco usaba `width: auto` con `height: 80%` y la imagen `object-fit: contain`: el ancho no se resolvía y quedaba letterbox | La placa compacta es `container-type: size`; `Cover.jsx` pasa la proporción real (`--r`) y el marco mide `min(86cqw, 80cqh × r)` con `aspect-ratio` | `Cover.jsx`, `Cover.module.css` |
+| Portadas de imagen única (Qubitor, agente) chicas y con franjas vacías en la placa del carrusel (2026-12-10, `06fc689`) | El marco usaba `width: auto` con `height: 80%` y la imagen `object-fit: contain`: el ancho no se resolvía y quedaba letterbox | La placa compacta es `container-type: size`; `Cover.jsx` pasa la proporción real (`--r`) y el marco mide `min(86cqw, 80cqh × r)` con `aspect-ratio` | `Cover.jsx`, `Cover.module.css` |
 | En móvil, la placa del proyecto aparecía fuera de lugar y debajo del planeta; avisos de GSAP | `transformPerspective` en los `defaults` del timeline se aplicaba también a los `<article>`. Un `transform` en el artículo lo convierte en bloque contenedor de la placa | `transformPerspective` solo en los tweens de la placa; `done()` limpia `transform` y `visibility` de los artículos | `Projects.jsx` (transición) |
 | Con el detalle técnico abierto a 1280×800, el texto tapaba la navegación | Ficha alta y navegación en dos filas | Navegación en una fila (`count track pause prev next`), escenario más alto, título con `min(…vw, 5.6svh)` y, como último recurso, `.body` con `max-height` y scroll (`data-lenis-prevent`) | `Projects.module.css` |
 | A 1917×905 (con zoom) había que bajar para ver las flechas y la imagen se cortaba | Alto del escenario fijo; el header real era más alto que `--header-h` | `useViewportFit` → `--fit-h`; `--orbit-h: clamp(480px, var(--fit-h), 700px)`; placa más arriba (`cy = h·0.3`, `plateBottom = h − max(48, h·0.13)`) | `useViewportFit.js`, `helix.js`, `Projects.module.css` |

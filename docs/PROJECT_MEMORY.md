@@ -4,12 +4,12 @@
 
 | | |
 |---|---|
-| Fecha de esta documentación | 2026-12-08 |
+| Fecha de esta documentación | 2026-12-10 |
 | Rama inspeccionada | `cvV3` (upstream configurado: `origin/main`) |
-| Commits del rediseño | `6a27805` Sobre mí · `b425576` Proyectos · `1bc90b7` Skills · `128e8f2` responsive de Contacto/Experiencia; después, el commit de README, `.gitignore` y esta memoria (2026-12-08). Base anterior: `8a88b94` (2026-12-06) |
-| Estado del árbol | Rediseño confirmado en `cvV3`. Encima, **sin commit** (el autor no lo autorizó todavía): la revisión del contenido profesional del 2026-12-08 (textos, proyectos Qubitor y agente, `og.png`, ajustes de `Cover`, `CaseStudy`, `Experience` y `Skills`) |
-| Producción | `origin/main` está en `22df12f` (v2). La V3 **no está publicada**: `cvV3` va 15 commits por delante de `origin/main` y no se hizo push (por decisión del autor) (según `git branch -vv`). El sitio en línea no se revisó en esta auditoría |
-| Validaciones al documentar | `npm run lint` sin errores · `npm test` 14/14 · `npm run build` correcto (2026-12-08, también después de la revisión de contenido) |
+| Commits del rediseño | `6a27805` Sobre mí · `b425576` Proyectos · `1bc90b7` Skills · `128e8f2` responsive de Contacto/Experiencia; después, el commit de README, `.gitignore` y esta memoria (2026-12-08). Base anterior: `8a88b94` (2026-12-06). Contenido y proyectos (2026-12-10): `3529e44` perfil · `06fc689` proyectos (Qubitor, agente, mockups, portadas) · `65d04fc` docs |
+| Estado del árbol | Todo confirmado en `cvV3` (árbol limpio al 2026-12-10, salvo esta actualización de la memoria). Stash conservado: `v3-cianotipo (propuesta descartada)` |
+| Producción | `origin/main` está en `22df12f` (v2). La V3 **no está publicada**: `cvV3` va 19 commits por delante de `origin/main` (2026-12-10) y no se hizo push: **el push lo hace solo el autor**, Claude nunca (según `git branch -vv`). El sitio en línea no se revisó en esta auditoría |
+| Validaciones al documentar | `npm run lint` sin errores · `npm test` 18/18 · `npm run build` correcto (2026-12-10, en cada commit por separado) |
 
 Las fechas de implementación de cada cambio están en el historial de Git (lo confirmado) o en [ROADMAP.md](ROADMAP.md) (lo pendiente de confirmar).
 
@@ -148,8 +148,8 @@ Fuente: `src/styles/tokens.css` (consolidado), estilos de cada módulo y pedidos
 ## Estado actual (resumen)
 
 - **Hecho, verificado y confirmado en Git (sin push)**: rediseño de la estatua, carrusel en hélice de Proyectos (2.ª iteración + ajuste a la ventana), Skills como constelaciones con ficha fija. Tests y build pasan.
-- **Hecho y verificado, sin commit**: revisión del contenido profesional (2026-12-08). CDP a 1440×900 y 390×844 en ES y EN, con los casos de Qubitor y del agente; sin desborde horizontal.
-- **Pendiente del autor**: autorizar el commit de la revisión de contenido; hacer push y publicar la V3 (no se hace sin su autorización), completar contenido personal (CV, capturas de Qubitor y del agente, repositorio de Automotores) y configurar EmailJS en su panel.
+- **Hecho, verificado y confirmado (2026-12-10, `3529e44` y `06fc689`)**: revisión del contenido profesional (2026-12-08), caso de estudio con mockups, imágenes del agente y portadas de imagen única a tamaño completo en la placa (CDP a 1920×1000 y 390×844). CDP a 1440×900 y 390×844 en ES y EN, con los casos de Qubitor y del agente; sin desborde horizontal.
+- **Pendiente del autor**: hacer push y publicar la V3 (no se hace sin su autorización), completar contenido personal (CV, más capturas de Qubitor, repositorio de Automotores) y configurar EmailJS en su panel.
 - **Sin verificar**: dispositivos reales (Safari iOS, Android), lectores de pantalla reales y Lighthouse sobre el estado actual.
 
 Lista completa y prioridades en [ROADMAP.md](ROADMAP.md); problemas en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
