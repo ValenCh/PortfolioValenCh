@@ -29,7 +29,7 @@ cp .env.example .env # completar valores (ver Configuración)
 | `npm run build` | `media` → `vite build` → `vite build --ssr src/entry-server.jsx --outDir .ssr` → `node scripts/prerender.mjs` (inserta HTML, precarga de fuentes, JSON-LD; escribe `robots.txt` y `sitemap.xml`; borra `.ssr/`) | ejecutado: correcto |
 | `npm run preview` | Sirve `dist/` (sin compresión, a diferencia de Firebase) | ejecutado |
 | `npm run lint` | `eslint .` | ejecutado: 0 errores |
-| `npm test` | `node --test`: descubre `**/*.test.js` (hoy `projects/helix.test.js`, 9 tests, y `skills/constellation.test.js`, 5 tests) | ejecutado: 14/14 |
+| `npm test` | `node --test`: descubre `**/*.test.js` (hoy `projects/helix.test.js`, 9 tests; `projects/device.test.js`, 4 tests; `skills/constellation.test.js`, 5 tests) | ejecutado: 18/18 (2026-12-10) |
 | `firebase deploy` | Publica `dist/` en Firebase Hosting (`.firebaserc` → `portfoliovalench`) | **no ejecutado**; manual, decisión del autor |
 
 ## Configuración

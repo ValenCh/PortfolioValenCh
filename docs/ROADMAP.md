@@ -14,8 +14,8 @@ Prioridad: **Alta** = bloquea publicar o perder trabajo · **Media** = calidad o
 | Proyectos: hélice vertical (2.ª iteración) + ajuste a la ventana | CDP en 8 tamaños; teclado, swipe, diálogo, EN, movimiento reducido, WebGL; `helix.test.js` 9/9 |
 | Skills: constelaciones + ficha fija + ficha compacta en ventanas bajas | CDP en 8 tamaños, sin superposiciones ni desborde, ficha fija en 108 px; `constellation.test.js` 5/5 |
 | Sobre mí: rediseño de la estatua | CDP en una etapa anterior de esta misma serie de sesiones |
-| Rediseño del caso de estudio: ficha compacta + mockups 3D por dispositivo (D37). **Sin commit** | lint, tests 18/18 (`device.test.js` 4/4) y build; Chrome headless en 1920×1080, 1440×900, 1366×768, 1280×720, 820×1180, 390×844 y 360×740 con los 4 proyectos publicados: sin desborde horizontal, captura sin deformar, barra inferior visible, Escape/clic fuera/retorno del foco, zoom, movimiento reducido; teléfono, tablet y monitor probados con datos temporales (2026-12-08) |
-| Revisión del contenido profesional (perfil, textos ES/EN, Qubitor y agente, Skills, Experiencia, metadatos, `og.png`). **Sin commit** | lint, tests 14/14 y build; CDP a 1440×900 y 390×844 en ES y EN, casos de Qubitor y del agente; sin desborde (2026-12-08) |
+| Rediseño del caso de estudio: ficha compacta + mockups 3D por dispositivo (D37). Commit `06fc689` | lint, tests 18/18 (`device.test.js` 4/4) y build; Chrome headless en 1920×1080, 1440×900, 1366×768, 1280×720, 820×1180, 390×844 y 360×740 con los 4 proyectos publicados: sin desborde horizontal, captura sin deformar, barra inferior visible, Escape/clic fuera/retorno del foco, zoom, movimiento reducido; teléfono, tablet y monitor probados con datos temporales (2026-12-08) |
+| Revisión del contenido profesional (perfil, textos ES/EN, Qubitor y agente, Skills, Experiencia, metadatos, `og.png`). Commits `3529e44` y `06fc689` | lint, tests 14/14 y build; CDP a 1440×900 y 390×844 en ES y EN, casos de Qubitor y del agente; sin desborde (2026-12-08) |
 
 ## Implementado, pendiente de validación
 
@@ -25,6 +25,8 @@ Prioridad: **Alta** = bloquea publicar o perder trabajo · **Media** = calidad o
 | Rendimiento tras el rediseño | Lighthouse móvil y escritorio sobre `npm run build` | Comparar con 93/100/100/100 (móvil) y 100×4 (escritorio) |
 | Accesibilidad con lector de pantalla | NVDA o VoiceOver en el carrusel, las constelaciones y la estatua | Anuncios correctos, orden de foco, sin elementos ocultos alcanzables |
 | Imágenes del agente de trading (2026-12-10) | Verlas en el navegador | Portada en la tarjeta del carrusel y las dos imágenes en el caso de estudio, en 360 px y en escritorio |
+| Capturas de Qubitor: dashboard en escritorio + resultado en móvil, portada `browser-phone` (2026-12-21) | Verlas en el navegador | Portada en el carrusel y las dos capturas (notebook y teléfono) en el caso de estudio, en 360 px y en escritorio |
+| OmniNode y la remisería publicados: se quitó `locked: true` (2026-12-21) | Verlos en el navegador | Sin candado ni desenfoque en el carrusel, buscador, Skills y Experiencia; "Explorar caso de estudio" abre el caso completo |
 
 ## Pendiente
 
@@ -41,9 +43,7 @@ Prioridad: **Alta** = bloquea publicar o perder trabajo · **Media** = calidad o
 | Tarea | Archivo | Dato faltante |
 |---|---|---|
 | Botón de CV | `portfolioData.js` → `personal.cv` | PDF del CV |
-| Capturas de Qubitor | `public/media/projects/qubitor/`, `projects/qubitor.js` | Imágenes de la app (el autor las va a sumar) |
 | Repositorio de Automotores | `projects/automotores.js` → `links.repo` | URL del repositorio |
-| Publicar OmniNode y la remisería (quitar `locked: true`) | `projects/omninode.js`, `projects/remiseria.js` | Que los proyectos estén listos para mostrarse |
 
 Resueltos en la revisión del 2026-12-08: roles de OmniNode y de la remisería, idiomas y modalidad buscada.
 
