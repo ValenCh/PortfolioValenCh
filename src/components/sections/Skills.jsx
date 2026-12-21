@@ -1,191 +1,437 @@
-import { motion } from 'framer-motion';
-import { usePortfolioData } from '../../data/portfolioData';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { projectsSection, skills as copy, tiers } from '../../data/portfolioData';
+import { projectsUsing } from '../../data/projects';
+import { useLanguage } from '../../context/LanguageContext';
 import { useSoundEffects } from '../../hooks/useSoundEffects';
-import SectionTitle from '../ui/SectionTitle';
+import { useViewportFit } from '../../hooks/useViewportFit';
+import { gsap, useGSAP, prefersReducedMotion, scrollByOffset } from '../../lib/motion';
+import { layoutConstellations } from '../skills/constellation';
+import Icon from '../ui/Icon';
+import Picture from '../ui/Picture';
+import Reveal from '../ui/Reveal';
 import styles from './Skills.module.css';
 
-const techIcons = {
-  'HTML / CSS': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M3 3l1.5 17L12 22l7.5-2L21 3H3z"/>
-      <path d="M17 8H7l.5 5h9l-.5 5-4 1-4-1-.25-3"/>
-    </svg>
-  ),
-  'JavaScript': (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M7 17c0 1 .7 1.5 1.5 1.5 1 0 1.5-.6 1.5-1.5V12H8v5zm5-5v3.5c0 .3.1.5.4.5s.6-.3.6-.5V12h2v3.8c0 1.5-1 2.2-2 2.2-1.2 0-2-.6-2.2-1.5L12 12z"/>
-    </svg>
-  ),
-  'React': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <circle cx="12" cy="12" r="2"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>
-      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/>
-    </svg>
-  ),
-  'SASS': (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 14.41c-.78.78-1.94 1.09-3.07.83l-.45-.1c-.64-.14-1.26-.4-1.77-.78l.7-.84c.38.27.82.46 1.27.56l.44.1c.63.14 1.27-.03 1.71-.47.44-.44.44-1.16 0-1.6-.22-.22-.54-.35-.87-.35-.64 0-1.14.5-1.14 1.14 0 .2.05.4.14.57l-.96.41c-.17-.33-.26-.7-.26-1.07 0-1.26 1.02-2.28 2.28-2.28.63 0 1.22.25 1.66.7.88.88.88 2.31 0 3.18z"/>
-    </svg>
-  ),
-  'Python': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M12 2C8.13 2 8 4.02 8 5v1h8V5c0-1-.13-3-4-3z"/>
-      <path d="M8 6v2c0 2-2 2-2 4s1 4 2 4h1v-4s-.5-2 3-2 3 2 3 2v4h1c1 0 2-2 2-4s-2-2-2-4V6H8z"/>
-      <circle cx="10" cy="4.5" r=".75" fill="currentColor" stroke="none"/>
-      <circle cx="14" cy="19.5" r=".75" fill="currentColor" stroke="none"/>
-    </svg>
-  ),
-  'Node.js': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M12 2L3 7v10l9 5 9-5V7L12 2z"/>
-      <path d="M12 2v20M3 7l9 5 9-5"/>
-    </svg>
-  ),
-  'Java': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M8.5 14s-1 .3-1 1 1 1 1 1M6 18s4 1 6 0"/>
-      <path d="M9 11c0 0 5-2 5 2s-5 2-5 2"/>
-      <path d="M10 2c0 0 5 4 0 7"/>
-    </svg>
-  ),
-  'C': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M14 8c-1.5-1.5-4-1-5 1s0 5 2 6 4 0 4 0"/>
-      <circle cx="12" cy="12" r="9"/>
-    </svg>
-  ),
-  'Git / GitHub': (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.37.6.1.82-.26.82-.57v-2c-3.34.72-4.04-1.6-4.04-1.6-.54-1.38-1.32-1.75-1.32-1.75-1.08-.74.08-.72.08-.72 1.2.08 1.83 1.23 1.83 1.23 1.06 1.82 2.78 1.3 3.46.99.1-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.68.82.57C20.56 21.8 24 17.3 24 12 24 5.37 18.63 0 12 0z"/>
-    </svg>
-  ),
-  'VS Code': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M16 3L4 14l5 3 11-8V5l-4-2z"/>
-      <path d="M4 14l5 3v4l-5-3v-4z"/>
-    </svg>
-  ),
-  'Linux': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="12" rx="2"/>
-      <path d="M3 15h18M8 19h8M12 15v4"/>
-    </svg>
-  ),
-  'Figma': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M8 3h8a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8z"/>
-      <path d="M8 11h4a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8z"/>
-      <circle cx="16" cy="15" r="4"/>
-    </svg>
-  ),
-  'Docker': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <rect x="3" y="11" width="4" height="4"/>
-      <rect x="8" y="11" width="4" height="4"/>
-      <rect x="13" y="11" width="4" height="4"/>
-      <rect x="8" y="6" width="4" height="4"/>
-      <path d="M2 15c0 4 3.5 6 8 6 6 0 10-3 12-8-1.3.6-2.6.4-3.5-.5-1 1-2.5 1-3.5 0"/>
-    </svg>
-  ),
-  'Azure': (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      <path d="M10 3L3 19h6l2-5"/>
-      <path d="M13 3L8 15h13L13 3z"/>
-    </svg>
-  ),
-};
+const branches = copy.branches;
+const all = branches.flatMap((b, bi) => b.skills.map((s) => ({ ...s, branch: bi })));
+const pad = (n) => String(n).padStart(2, '0');
+const useIsoLayoutEffect = typeof window === 'undefined' ? () => {} : useLayoutEffect;
 
-function tierOpacity(tier) {
-  // Learning-track items stay at full opacity — dimming would read as
-  // "weak", but this category is meant to signal direction, not deficiency.
-  if (tier === 'working') return 0.65;
-  return 1;
+// Composición: components/skills/constellation.js (sin posiciones a mano).
+const DEFAULT_W = 736; // ancho del prerender: el cliente recalcula al medir
+// Puentes punteados entre categorías (se omiten si falta alguna tecnología).
+const BRIDGES = [
+  ['JavaScript', 'Node.js'],
+  ['Python', 'SQL'],
+];
+const layoutMap = (w) => layoutConstellations(branches, w, BRIDGES);
+
+const neighborsOf = (edges, name) =>
+  new Set(edges.flatMap((e) => (e.a === name ? [e.b] : e.b === name ? [e.a] : [])).concat(name ? [name] : []));
+
+/** Trazo orgánico entre dos puntos (px), recortado para no tocar las estrellas. */
+function curve(edge, lay, reverse = false) {
+  const anchor = (key) => (key.startsWith('hub:') ? lay.hubs[key.slice(4)] : lay.stars[key]);
+  const f = (n) => n.toFixed(1);
+  const [ax, ay] = anchor(edge.a);
+  const [bx, by] = anchor(edge.b);
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const ux = (bx - ax) / len;
+  const uy = (by - ay) / len;
+  const gap = 13;
+  let p1 = [ax + ux * gap, ay + uy * gap];
+  let p2 = [bx - ux * gap, by - uy * gap];
+  const bend = (edge.bridge ? 0.18 : 0.07) * (edge.i % 2 ? 1 : -1) * len;
+  const c = [(p1[0] + p2[0]) / 2 - uy * bend, (p1[1] + p2[1]) / 2 + ux * bend];
+  if (reverse) [p1, p2] = [p2, p1];
+  return `M ${f(p1[0])} ${f(p1[1])} Q ${f(c[0])} ${f(c[1])} ${f(p2[0])} ${f(p2[1])}`;
 }
 
-export default function Skills({ selectedSkill, onSelectSkill }) {
-  const { skillCategories, interests, ui } = usePortfolioData();
-  const { playClick } = useSoundEffects();
+function Star({ tier, halo = false }) {
+  return (
+    <span className={`${styles.star} ${styles[`star_${tier}`]}`} data-star="" aria-hidden="true">
+      <i className={styles.core} />
+      {halo && <i className={styles.halo} data-halo="" />}
+    </span>
+  );
+}
 
-  function tierLabel(tier) {
-    return ui.skills.levels[tier] || '';
-  }
-
-  function handleSkillClick(name) {
-    playClick();
-    onSelectSkill?.(name);
-  }
+/** Ficha editorial de la tecnología activa (columna en escritorio, desplegable en móvil). */
+function Detail({ skill, onOpenProject, compact = false, onStep }) {
+  const { t } = useLanguage();
+  const related = projectsUsing(skill.name);
+  const index = all.findIndex((s) => s.name === skill.name);
 
   return (
-    <section id="skills" className={`section ${styles.skills}`}>
-      <SectionTitle tag={ui.skills.tag} title={ui.skills.title} subtitle={ui.skills.subtitle} />
+    <div className={`${styles.detail} ${compact ? styles.detailCompact : ''}`} data-detail="">
+      {!compact && (
+        <>
+          <div className={styles.dTop} data-detail-item="">
+            <span className={styles.dKicker}>
+              {pad(skill.branch + 1)} — {t(branches[skill.branch].title)}
+            </span>
+            <span className={styles.dNav}>
+              <span className={styles.dCount}>
+                {pad(index + 1)}
+                <span> / {pad(all.length)}</span>
+              </span>
+              <button type="button" onClick={() => onStep(-1)} aria-label={t(copy.prev)}>
+                <Icon name="chevronLeft" size={15} />
+              </button>
+              <button type="button" onClick={() => onStep(1)} aria-label={t(copy.next)}>
+                <Icon name="chevronRight" size={15} />
+              </button>
+            </span>
+          </div>
+          <div className={styles.dHead} data-detail-item="">
+            <h3 id="skill-name" className={styles.dName}>
+              {skill.name}
+            </h3>
+            <span className={`${styles.dTier} ${styles[`dTier_${skill.tier}`]}`}>
+              <Star tier={skill.tier} />
+              {t(tiers[skill.tier])}
+            </span>
+          </div>
+        </>
+      )}
 
-      <div className={styles.showcase}>
-        {skillCategories.map((cat, ci) => (
-          <motion.div
-            key={cat.id}
-            className={`${styles.category} ${cat.isLearning ? styles.categoryLearning : ''}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ type: 'spring', stiffness: 90, damping: 22, delay: ci * 0.1 }}
-          >
-            <div className={styles.catHeader}>
-              <span
-                className={styles.catDot}
-                style={cat.colorVar ? { background: `var(${cat.colorVar})` } : undefined}
-                aria-hidden="true"
-              />
-              <span className={styles.catTitle}>{cat.title}</span>
-            </div>
-
-            <div className={styles.techGrid}>
-              {cat.skills.map((skill, si) => {
-                const icon = techIcons[skill.name];
-                const opacity = tierOpacity(skill.tier);
-                const isSelected = selectedSkill === skill.name;
-                return (
-                  <motion.button
-                    key={skill.name}
-                    type="button"
-                    className={`${styles.techCard} ${cat.isLearning ? styles.techCardLearning : ''} ${isSelected ? styles.techCardSelected : ''}`}
-                    onClick={() => handleSkillClick(skill.name)}
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ type: 'spring', stiffness: 120, damping: 20, delay: ci * 0.08 + si * 0.06 }}
-                  >
-                    {icon && (
-                      <div className={styles.techIcon} style={{ opacity: isSelected ? 1 : opacity }}>
-                        {icon}
-                      </div>
-                    )}
-                    <span className={styles.techName} style={{ opacity: isSelected ? 1 : opacity }}>
-                      {skill.name}
-                    </span>
-                    <span className={styles.techLevel}>{tierLabel(skill.tier)}</span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </motion.div>
-        ))}
+      <div className={styles.dBlock} data-detail-item="">
+        <span className={styles.dLabel}>{t(copy.whatIs)}</span>
+        <p className={styles.dDesc}>{t(skill.desc)}</p>
       </div>
+      <div className={styles.dBlock} data-detail-item="">
+        <span className={styles.dLabel}>{t(copy.whatFor)}</span>
+        <p className={styles.dUse}>{t(skill.use)}</p>
+      </div>
+      <div className={styles.dBlock} data-detail-item="">
+        <span className={styles.dLabel}>
+          {t(copy.appearsIn)}
+          {related.length > 0 && <span className={styles.dLabelCount}>{pad(related.length)}</span>}
+        </span>
+        {related.length ? (
+          <ul className={styles.related}>
+            {related.map((p) => (
+              <li key={p.slug}>
+                <button type="button" className={p.locked ? styles.relLocked : ''} onClick={() => onOpenProject(p.slug)}>
+                  <Picture id={p.cover.media[0]} alt="" sizes="72px" className={styles.thumb} />
+                  <span className={styles.relText}>
+                    <span className={styles.relName}>{t(p.title)}</span>
+                    <span className={styles.relMeta}>
+                      {p.year}
+                      <span className={styles.relAction}>
+                        {p.locked ? (
+                          <>
+                            <Icon name="lock" size={12} /> {t(projectsSection.comingSoon)}
+                          </>
+                        ) : (
+                          <>
+                            {t(copy.open)} <Icon name="arrowRight" size={13} />
+                          </>
+                        )}
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.none}>{t(copy.noProjects)}</p>
+        )}
+      </div>
+    </div>
+  );
+}
 
-      <motion.div
-        className={styles.interests}
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ type: 'spring', stiffness: 90, damping: 22, delay: 0.3 }}
-      >
-        <p className={styles.interestLabel}>{ui.skills.interestsLabel}</p>
-        <div className={styles.chips}>
-          {interests.map((interest) => <span key={interest} className={styles.chip}>{interest}</span>)}
+export default function Skills({ onOpenProject }) {
+  const { t } = useLanguage();
+  const { playClick } = useSoundEffects();
+  const [activeName, setActiveName] = useState('React');
+  const [hovered, setHovered] = useState(null);
+  const [mapW, setMapW] = useState(0);
+  const section = useRef(null);
+  const map = useRef(null);
+  const aside = useRef(null);
+  const lastByBranch = useRef({});
+  const firstSelect = useRef(true);
+
+  const active = all.find((s) => s.name === activeName);
+    const ready = mapW > 0;
+  const lay = useMemo(() => layoutMap(mapW || DEFAULT_W), [mapW]);
+  const lit = hovered ? neighborsOf(lay.edges, hovered) : null;
+
+  // --sticky-top: la ficha se pega debajo del borde real de la barra fija.
+  useViewportFit(section, `.${styles.head}`);
+
+  // El mapa se dibuja en px reales a partir de su ancho: las curvas no se
+  // deforman y el alto sale de la cantidad de categorías y tecnologías.
+  useIsoLayoutEffect(() => {
+    const el = map.current;
+    const measure = () => setMapW(el.clientWidth);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // La ficha se pega debajo de la barra. Si es más alta que la ventana
+  // (pantallas bajas, muchos proyectos), deja de ser sticky: acompaña el
+  // scroll de la página en vez de quedar recortada abajo.
+  useEffect(() => {
+    const el = aside.current;
+    const check = () => {
+      // Ideal: --sticky-top (borde de la barra + aire). Si no entra, se pega
+      // con menos aire (nunca por debajo de la barra); si tampoco, deja de pegarse.
+      const top = parseFloat(getComputedStyle(section.current).getPropertyValue('--sticky-top')) || 100;
+      const fit = window.innerHeight - el.offsetHeight - 16;
+      el.style.setProperty('--aside-top', `${Math.round(Math.min(top, fit))}px`);
+      el.toggleAttribute('data-tall', fit < top - 16);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    window.addEventListener('resize', check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', check);
+    };
+  }, []);
+
+  function select(name) {
+    if (name === activeName) return;
+    const skill = all.find((s) => s.name === name);
+    lastByBranch.current[skill.branch] = name;
+    playClick();
+    setActiveName(name);
+    revealDetail();
+  }
+
+  // Escritorio: si al elegir una tecnología el encabezado de la ficha quedó
+  // fuera de la vista (por ejemplo, al final de la sección, cuando la ficha
+  // ya no puede seguir pegada), la página se corre lo justo para mostrarlo
+  // debajo de la barra.
+  function revealDetail() {
+    const el = aside.current;
+    if (!el || !window.matchMedia('(min-width: 1081px)').matches) return;
+    const top = parseFloat(getComputedStyle(section.current).getPropertyValue('--sticky-top')) || 100;
+    const r = el.getBoundingClientRect();
+    if (r.top < top - 4) scrollByOffset(r.top - top);
+  }
+
+  function step(dir) {
+    const i = all.findIndex((s) => s.name === activeName);
+    select(all[(i + dir + all.length) % all.length].name);
+  }
+
+  // Entrada: categorías, estrellas, nombres y trazos que se dibujan.
+  useGSAP(
+    () => {
+      if (!ready || prefersReducedMotion()) return;
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 761px)', () => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: map.current, start: 'top 80%', once: true } });
+        tl.from('[data-hub]', { autoAlpha: 0, y: 14, duration: 0.8, stagger: 0.14, ease: 'power4.out' })
+          .fromTo(
+            '[data-draw]',
+            { strokeDasharray: 1, strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut', stagger: 0.035, clearProps: 'strokeDasharray,strokeDashoffset' },
+            0.15,
+          )
+          .fromTo('[data-bridge]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, clearProps: 'opacity,visibility' }, 0.9)
+          .from('[data-node] [data-star]', { scale: 0, autoAlpha: 0, duration: 0.6, ease: 'back.out(2.4)', stagger: 0.04 }, 0.25)
+          .from('[data-node] [data-label]', { autoAlpha: 0, x: -10, duration: 0.7, stagger: 0.04, ease: 'power3.out' }, 0.4)
+          .from('[data-aura]', { autoAlpha: 0, duration: 1.2 }, 0.6);
+      });
+      mm.add('(max-width: 760px)', () => {
+        gsap.from('[data-tabs] > *, [data-current] [data-node]', {
+          autoAlpha: 0,
+          y: 14,
+          duration: 0.7,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: { trigger: map.current, start: 'top 85%', once: true },
+        });
+      });
+    },
+    { scope: section, dependencies: [ready] },
+  );
+
+  // Selección: la ficha se renueva, la estrella late y el flujo recorre sus conexiones.
+  useGSAP(
+    () => {
+      if (firstSelect.current) {
+        firstSelect.current = false;
+        return;
+      }
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        '[data-detail-item]',
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
+      );
+      gsap.fromTo('[data-halo]', { scale: 0.5, autoAlpha: 0.9 }, { scale: 2.6, autoAlpha: 0, duration: 0.9, ease: 'power2.out' });
+      gsap.fromTo('[data-spark]', { strokeDashoffset: 0.18 }, { strokeDashoffset: -1, duration: 1.1, ease: 'power2.inOut', stagger: 0.08 });
+    },
+    { scope: section, dependencies: [activeName] },
+  );
+
+  const nodeState = (name) => {
+    if (name === activeName) return styles.on;
+    if (lit?.has(name)) return styles.lit;
+    return '';
+  };
+  const edgeState = (e) => {
+    if (hovered && (e.a === hovered || e.b === hovered)) return styles.edgeHot;
+    if (e.a === activeName || e.b === activeName) return styles.edgeLive;
+    return '';
+  };
+  const [aX, aY] = lay.stars[activeName];
+
+  return (
+    <section ref={section} id="skills" className={`section ${styles.section}`} aria-labelledby="skills-title">
+      <Reveal className={styles.head}>
+        <div className={styles.headText}>
+          <span className="section-tag">{t(copy.tag)}</span>
+          <h2 id="skills-title" className="section-title">
+            {t(copy.title)}
+          </h2>
+          <p className={styles.subtitle}>{t(copy.subtitle)}</p>
         </div>
-      </motion.div>
+        <div className={styles.legend}>
+          <span className={styles.legendLabel}>{t(copy.legendLabel)}</span>
+          <ul>
+            {Object.entries(tiers).map(([key, label]) => (
+              <li key={key}>
+                <Star tier={key} />
+                {t(label)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Reveal>
+
+      <div className={styles.layout}>
+        <div className={styles.mapCol}>
+          {/* Móvil: categorías como índice tipográfico. */}
+          <div role="tablist" aria-label={t(copy.categoriesLabel)} className={styles.tabs} data-tabs="">
+            {branches.map((b, i) => (
+              <button
+                key={b.id}
+                type="button"
+                role="tab"
+                id={`skills-tab-${b.id}`}
+                aria-selected={i === active.branch}
+                aria-controls={`cluster-${b.id}`}
+                onClick={() => select(lastByBranch.current[i] ?? b.skills[0].name)}
+              >
+                <span className={styles.tabIndex}>{pad(i + 1)}</span>
+                <span className={styles.tabTitle}>{t(b.title)}</span>
+                <span className={styles.tabCount}>{pad(b.skills.length)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div ref={map} className={`${styles.map} ${lay.side ? styles.mapSide : ''}`} style={{ '--map-h': `${lay.h}px` }} data-focus={hovered ? '' : undefined} aria-label={t(copy.mapLabel)} role="group">
+            <span
+              className={styles.aura}
+              data-aura=""
+              aria-hidden="true"
+              style={{ '--x': `${aX}px`, '--y': `${aY}px` }}
+            />
+            <svg className={styles.edges} aria-hidden="true" width={lay.w} height={lay.h}>
+              {ready &&
+                lay.edges.map((e) =>
+                  e.bridge ? (
+                    <path key={e.id} d={curve(e, lay)} className={`${styles.edge} ${styles.bridge} ${edgeState(e)}`} data-bridge="" />
+                  ) : (
+                    <path key={e.id} d={curve(e, lay)} pathLength="1" className={`${styles.edge} ${edgeState(e)}`} data-draw="" />
+                  ),
+                )}
+              {ready &&
+                lay.edges.filter((e) => e.a === activeName || e.b === activeName).map((e) => (
+                  <path
+                    key={`${e.id}@${activeName}`}
+                    d={curve(e, lay, e.b === activeName)}
+                    pathLength="1"
+                    className={styles.spark}
+                    data-spark=""
+                  />
+                ))}
+            </svg>
+
+            {branches.map((b, bi) => {
+              const [hx, hy] = lay.hubs[b.id];
+              const current = bi === active.branch;
+              return (
+                <div
+                  key={b.id}
+                  id={`cluster-${b.id}`}
+                  role="group"
+                  aria-labelledby={`hub-title-${b.id}`}
+                  className={`${styles.cluster} ${current ? styles.clusterCurrent : ''}`}
+                  data-current={current ? '' : undefined}
+                >
+                  <div className={styles.hub} style={{ '--x': `${hx}px`, '--y': `${hy}px` }} data-hub="">
+                    <span className={styles.hubMark} aria-hidden="true" />
+                    <span className={styles.hubIndex}>{pad(bi + 1)}</span>
+                    <h3 id={`hub-title-${b.id}`} className={styles.hubTitle}>{t(b.title)}</h3>
+                    <p className={styles.hubText}>{t(b.text)}</p>
+                  </div>
+                  <ul className={styles.stars}>
+                    {b.skills.map((s) => {
+                      const on = s.name === activeName;
+                      const [x, y] = lay.stars[s.name];
+                      return (
+                        <li
+                          key={s.name}
+                          className={`${styles.node} ${styles[`node_${s.tier}`]} ${nodeState(s.name)}`}
+                          style={{ '--x': `${x}px`, '--y': `${y}px` }}
+                          data-node=""
+                        >
+                          <button
+                            type="button"
+                            className={styles.nodeBtn}
+                            aria-pressed={on}
+                            onClick={() => select(s.name)}
+                            onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(s.name)}
+                            onPointerLeave={() => setHovered(null)}
+                            onFocus={() => setHovered(s.name)}
+                            onBlur={() => setHovered(null)}
+                          >
+                            <Star tier={s.tier} halo={on} />
+                            <span className={styles.label} data-label="">
+                              <span className={styles.name}>{s.name}</span>
+                              <span className={styles.tier}>{t(tiers[s.tier])}</span>
+                            </span>
+                            <Icon name="chevronDown" size={18} className={styles.chev} />
+                          </button>
+                          {on && (
+                            <div className={styles.inline}>
+                              <Detail skill={active} onOpenProject={onOpenProject} compact />
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+
+            <span className={styles.caption} aria-hidden="true">
+              {t(copy.mapCaption).replace('{n}', pad(all.length)).replace('{c}', pad(branches.length))}
+            </span>
+          </div>
+        </div>
+
+        <p className="visually-hidden" aria-live="polite">
+          {`${active.name}: ${t(tiers[active.tier])}`}
+        </p>
+
+        <Reveal as="aside" ref={aside} className={styles.aside} aria-labelledby="skill-name">
+          <Detail skill={active} onOpenProject={onOpenProject} onStep={step} />
+        </Reveal>
+      </div>
     </section>
   );
 }

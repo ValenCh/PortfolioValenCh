@@ -1,104 +1,123 @@
-@import './variables.css';
+@import './tokens.css';
 
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 8px);
 }
+html:not(.lenis) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html:not(.lenis) { scroll-behavior: auto; } }
 
 body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--surface);
+  color: var(--on-surface);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.7;
-  overflow-x: hidden;
+  font-size: var(--fs-body-lg);
+  line-height: 1.625;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
   min-height: 100vh;
-  width: 100%;
 }
 
-/* ── Stacking: el contenido debe vivir por encima del
-   BackgroundCanvas (fixed, z-index 0) y del ruido de fondo ── */
-main, footer {
+img, svg, canvas { display: block; max-width: 100%; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+/* Superficies del navegador con la paleta del sitio: cursor de escritura y barra de scroll. */
+input, textarea { caret-color: var(--primary); }
+html { scrollbar-color: #3a3833 var(--surface); }
+/* Táctil: sin demora de doble toque ni recuadro azul; el feedback lo dan los estados :active. */
+a, button, summary, label { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; }
+p { text-wrap: pretty; }
+
+::selection { background: var(--primary); color: var(--on-primary); }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* Resplandor ambiental del diseño */
+.ambient {
   position: relative;
   z-index: 1;
+  background: radial-gradient(60% 45% at 50% 0%, rgba(239, 201, 149, 0.08) 0%, rgba(16, 16, 20, 0) 100%) no-repeat;
+  background-size: 100% 1100px;
 }
 
-/* ── Scrollbar premium ── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.08);
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.16);
-}
-
-/* ── Selection ── */
-::selection {
-  background: rgba(243, 200, 146, 0.18);
-  color: var(--text);
-}
-
-/* ── Section base ── */
+/* Sección base */
 .section {
-  padding: var(--section-padding);
   max-width: var(--max-width);
   margin: 0 auto;
+  padding: var(--section) var(--page-margin);
+  border-top: 1px solid var(--outline-variant);
   position: relative;
 }
+.section-tag {
+  display: block;
+  font-family: var(--font-label);
+  font-size: var(--fs-label-md);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.section-title {
+  font-size: var(--fs-headline-lg);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-top: 8px;
+}
+.accent { color: var(--primary); }
 
-.divider { display: none; }
+/* Píldora de tecnología */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-full);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  padding: 4px 12px;
+  font-family: var(--font-label);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.03em;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+.pill--md { padding: 6px 14px; font-size: var(--fs-label-md); }
 
-/* ── Noise texture overlay ── */
-body::before {
-  content: '';
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
   position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.3;
+  left: 16px; top: -60px;
+  z-index: 100;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 10px 16px;
+  border-radius: var(--r-full);
+  font-weight: 500;
+  transition: top var(--dur-state) var(--ease-state);
 }
+.skip-link:focus { top: 16px; }
 
-/* ── Resplandor ambiental cálido, muy sutil, detrás de todo ── */
-body::after {
-  content: '';
-  position: fixed;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1200px;
-  height: 800px;
-  background: radial-gradient(ellipse at 50% 20%, var(--brand-glow) 0%, transparent 60%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ── Focus visible ── */
-:focus-visible {
-  outline: 1.5px solid rgba(243, 200, 146, 0.55);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ── Responsive helpers ── */
-@media (max-width: 768px) {
-  .section { padding: 5rem 1.25rem; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

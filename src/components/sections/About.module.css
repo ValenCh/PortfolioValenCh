@@ -1,126 +1,73 @@
-.about {}
-
-/* ── Layout principal: bio + columna de stats (flexbox) ── */
-.bentoGrid {
-  display: flex;
-  align-items: stretch;
-  gap: 1.25rem;
+.about {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter-xl);
+  align-items: start;
 }
-
-/* ── Bloque base ── */
-.bentoBlock {
-  background: var(--bg-card);
-  border: 1px solid var(--border-premium);
-  border-radius: var(--radius-xl);
-  padding: 2rem;
-  position: relative;
-  overflow: hidden;
-  transition: border-color var(--transition);
-}
-.bentoBlock::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,0.03) 0%,
-    transparent 60%
-  );
-  pointer-events: none;
-}
-.bentoBlock:hover {
-  border-color: var(--border-premium-hover);
-}
-
-/* ── Bio — más ancho, y ya no depende de la altura de los stats ── */
-.blockBio {
-  flex: 0.5 0 46%;
-  padding: 3rem 2.5rem 3.5rem;
-}
-
-/* ── Columna de stats — vertical, ocupa la altura del bio ── */
-.statsGrid {
-  flex: 1;
+/* Columna editorial: angosta, para que el retrato sea el protagonista. */
+.text {
+  grid-column: 1 / span 5;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 28px;
+  /* El texto de perfil es más largo que el original: menos aire arriba para
+     que el bloque entre en una pantalla de ~900 px de alto. */
+  padding-top: clamp(16px, 2.2vw, 32px);
+  max-width: 31rem;
+}
+.visual { grid-column: 6 / -1; min-width: 0; }
+/* Desde 1200 px la columna de texto toma 6/12 (unas 2 líneas menos de
+   párrafo); el retrato sigue sobre 520 px, el umbral donde sus ideas pasan a
+   solo íconos (Statue.module.css). Debajo se mantiene 5/7 por ese umbral. */
+@media (min-width: 1200px) {
+  .text { grid-column: 1 / span 6; }
+  .visual { grid-column: 7 / -1; }
 }
 
-.statCard {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.25rem 1.75rem;
-  cursor: default;
+.title {
+  margin-top: 14px;
+  font-size: var(--fs-display-md);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
-
-/* ── Interior de stat card — número y etiqueta en fila, fácil de escanear ── */
-.statInner {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.statNum {
-  font-family: var(--font-head);
-  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  color: #ffffff;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.statLabel {
-  font-size: 0.85rem;
-  color: var(--text2);
+.title .accent { display: inline-block; }
+.copy { display: flex; flex-direction: column; gap: 14px; }
+.lead {
+  font-family: var(--font-display);
+  font-size: var(--fs-headline-sm);
+  font-weight: 500;
   line-height: 1.4;
-  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
 }
+.body { font-size: var(--fs-body-lg); line-height: 1.7; color: var(--on-surface-variant); max-width: 48ch; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* ── Bio text ── */
-.bio {
-  color: var(--text2);
-  line-height: 1.85;
-  margin-bottom: 1rem;
-  font-weight: 300;
-  font-size: 0.95rem;
-}
-
-/* ── Location ── */
-.location {
-  display: inline-flex;
+.meta {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--text3);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  margin-top: 0.75rem;
-  letter-spacing: 0.02em;
+  gap: 10px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--outline-variant);
+  font-family: var(--font-label);
+  font-size: var(--fs-label-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.meta li { display: inline-flex; align-items: center; gap: 8px; }
+.ok {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(143, 209, 158, 0.15);
 }
 
-/* ── Responsive ── */
-@media (max-width: 900px) {
-  .bentoGrid {
-    flex-direction: column;
-  }
-  .blockBio {
-    flex-basis: auto;
-    width: 100%;
-  }
-  .statsGrid {
-    width: 100%;
-  }
-}
-
-@media (max-width: 560px) {
-  .statsGrid {
-    gap: 0.6rem;
-  }
-  .statCard {
-    padding: 1.1rem 1.4rem;
-    justify-content: flex-start;
-  }
+@media (max-width: 960px) {
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .text, .visual { grid-column: auto; }
+  .text { max-width: 40rem; padding-top: 0; }
+  .visual { max-width: 720px; width: 100%; margin: 24px auto 0; }
 }

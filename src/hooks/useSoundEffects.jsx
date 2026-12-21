@@ -1,28 +1,24 @@
-import { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+// Sonido de clic de la v2: un micro-tono cálido generado con Web Audio
+// (sin archivos de audio). La preferencia de silencio se guarda en el navegador.
 const SoundContext = createContext(null);
 const STORAGE_KEY = 'vch-portfolio-muted';
 
-function getInitialMuted() {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export function SoundProvider({ children }) {
   const audioCtxRef = useRef(null);
-  const [muted, setMuted] = useState(getInitialMuted);
+  // El prerender asume sonido activo; la preferencia guardada se aplica al montar.
+  const [muted, setMuted] = useState(false);
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, muted ? '1' : '0');
+      // Sincroniza con localStorage una sola vez al montar.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (window.localStorage.getItem(STORAGE_KEY) === '1') setMuted(true);
     } catch {
-      /* noop */
+      /* localStorage no disponible */
     }
-  }, [muted]);
+  }, []);
 
   const ensureContext = useCallback(() => {
     if (!audioCtxRef.current) {
@@ -30,55 +26,49 @@ export function SoundProvider({ children }) {
       if (!AudioCtx) return null;
       audioCtxRef.current = new AudioCtx();
     }
-    if (audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume();
-    }
+    if (audioCtxRef.current.state === 'suspended') audioCtxRef.current.resume();
     return audioCtxRef.current;
   }, []);
 
-  /* Micro-tono cálido tipo "click táctil de madera/pop":
-     onda senoidal decreciente 300Hz → 80Hz en 0.025s, ganancia exponencial. */
+  /* Onda senoidal que cae de 300 Hz a 80 Hz en 25 ms, con ganancia exponencial. */
   const playClick = useCallback(() => {
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx) return;
-
     const now = ctx.currentTime;
     const duration = 0.025;
-
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-
     osc.type = 'sine';
     osc.frequency.setValueAtTime(300, now);
     osc.frequency.exponentialRampToValueAtTime(80, now + duration);
-
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(0.22, now + 0.004);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(now);
     osc.stop(now + duration + 0.01);
   }, [ensureContext, muted]);
 
   const toggleMuted = useCallback(() => {
-    setMuted((prev) => !prev);
+    setMuted((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        /* noop */
+      }
+      return next;
+    });
   }, []);
 
-  return (
-    <SoundContext.Provider value={{ playClick, muted, toggleMuted }}>
-      {children}
-    </SoundContext.Provider>
-  );
+  const value = useMemo(() => ({ playClick, muted, toggleMuted }), [playClick, muted, toggleMuted]);
+  return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>;
 }
 
 export function useSoundEffects() {
   const ctx = useContext(SoundContext);
-  if (!ctx) {
-    throw new Error('useSoundEffects debe usarse dentro de un <SoundProvider>');
-  }
+  if (!ctx) throw new Error('useSoundEffects debe usarse dentro de un <SoundProvider>');
   return ctx;
 }

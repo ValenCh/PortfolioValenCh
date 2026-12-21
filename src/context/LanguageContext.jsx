@@ -1,50 +1,63 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { t as translate } from '../data/t';
 
 const LanguageContext = createContext(null);
 const STORAGE_KEY = 'vch-portfolio-lang';
 
-function getInitialLanguage() {
-  if (typeof window === 'undefined') return 'es';
+function readStoredLanguage() {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === 'es' || stored === 'en') return stored;
   } catch {
     /* localStorage no disponible */
   }
-  return 'es';
+  return null;
 }
 
-export function LanguageProvider({ children }) {
-  const [language, setLanguageState] = useState(getInitialLanguage);
+/**
+ * El HTML se prerenderiza en español. El idioma guardado se aplica después
+ * de hidratar (en un efecto) para que el primer render del cliente coincida
+ * con el del servidor.
+ */
+export function LanguageProvider({ children, initial = 'es' }) {
+  const [language, setLanguageState] = useState(initial);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, language);
-    } catch {
-      /* noop */
-    }
+    const stored = readStoredLanguage();
+    // Sincroniza con una fuente externa (localStorage) una sola vez al montar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (stored && stored !== initial) setLanguageState(stored);
+  }, [initial]);
+
+  useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
   const setLanguage = useCallback((lang) => {
-    setLanguageState(lang === 'en' ? 'en' : 'es');
+    const next = lang === 'en' ? 'en' : 'es';
+    setLanguageState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* noop */
+    }
   }, []);
 
-  const toggleLanguage = useCallback(() => {
-    setLanguageState((prev) => (prev === 'es' ? 'en' : 'es'));
-  }, []);
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage }}>
-      {children}
-    </LanguageContext.Provider>
+  const value = useMemo(
+    () => ({
+      language,
+      setLanguage,
+      toggleLanguage: () => setLanguage(language === 'es' ? 'en' : 'es'),
+      t: (v) => translate(v, language),
+    }),
+    [language, setLanguage],
   );
+
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage() {
   const ctx = useContext(LanguageContext);
-  if (!ctx) {
-    throw new Error('useLanguage debe usarse dentro de un <LanguageProvider>');
-  }
+  if (!ctx) throw new Error('useLanguage debe usarse dentro de un <LanguageProvider>');
   return ctx;
 }

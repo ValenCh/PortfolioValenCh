@@ -1,72 +1,67 @@
-import { motion } from 'framer-motion';
-import { usePortfolioData } from '../../data/portfolioData';
+import { hero, personal } from '../../data/portfolioData';
+import { useLanguage } from '../../context/LanguageContext';
 import Button from '../ui/Button';
 import styles from './Hero.module.css';
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
-};
-
-const reveal = {
-  hidden: { y: '110%', opacity: 0 },
-  show: { y: '0%', opacity: 1, transition: { type: 'spring', stiffness: 90, damping: 22 } },
-};
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 90, damping: 22 } },
-};
-
+// Hero con el aspecto y la entrada de la v2: el nombre sube desde una máscara,
+// el resto aparece en cascada y las tecnologías "saltan" una por una.
+// La animación es CSS: corre desde el primer pintado del HTML prerenderizado.
 export default function Hero() {
-  const { personal, heroChips, ui } = usePortfolioData();
+  const { t } = useLanguage();
+  const chips = t(hero.chips);
 
   return (
-    <section id="hero" className={styles.hero}>
+    <section id="hero" className={styles.hero} aria-labelledby="hero-title">
       <div className={styles.radialGlow} aria-hidden="true" />
       <div className={styles.radialGlow2} aria-hidden="true" />
 
-      <motion.div className={styles.content} variants={container} initial="hidden" animate="show">
-        <motion.div variants={fadeUp} className={styles.badgeWrap}>
-          <span className={styles.badge}>
-            <span className={styles.pulse} aria-hidden="true" />
-            {personal.available ? ui.hero.badgeAvailable : ui.hero.badgeUnavailable}
-          </span>
-        </motion.div>
+      <div className={styles.content}>
+        {personal.available && (
+          <div className={`${styles.badgeWrap} ${styles.fadeUp}`} style={{ '--d': 0 }}>
+            <span className={styles.badge}>
+              <span className={styles.pulse} aria-hidden="true" />
+              {t(hero.available)}
+            </span>
+          </div>
+        )}
 
         <div className={styles.headingMask}>
-          <motion.p variants={reveal} className={styles.headingPre}>{ui.hero.pre}</motion.p>
+          <p className={`${styles.headingPre} ${styles.reveal}`} style={{ '--d': 1 }}>
+            {t(hero.greeting)}
+          </p>
         </div>
         <div className={styles.headingMask}>
-          <motion.h1 variants={reveal} className={styles.heading}>{personal.name}</motion.h1>
+          <h1 id="hero-title" className={`${styles.heading} ${styles.reveal}`} style={{ '--d': 2 }} translate="no">
+            {personal.name}
+          </h1>
         </div>
 
-        <motion.p variants={fadeUp} className={styles.sub}>{personal.tagline}</motion.p>
+        <p className={`${styles.sub} ${styles.fadeUp}`} style={{ '--d': 3 }}>
+          {t(hero.tagline)}
+        </p>
 
-        <motion.div variants={fadeUp} className={styles.actions}>
-          <Button href="#projects" variant="primary">{ui.hero.ctaProjects}</Button>
-          <Button href="#contact" variant="outline">{ui.hero.ctaContact}</Button>
-        </motion.div>
+        <div className={`${styles.actions} ${styles.fadeUp}`} style={{ '--d': 4 }}>
+          <Button to="proyectos" className={styles.btnPrimary}>
+            {t(hero.ctaProjects)} →
+          </Button>
+          <Button to="contacto" variant="secondary" className={styles.btnOutline}>
+            {t(hero.ctaContact)}
+          </Button>
+        </div>
 
-        <motion.div variants={fadeUp} className={styles.chips} aria-label="Tecnologías">
-          {heroChips.map((chip, i) => (
-            <motion.span
-              key={chip}
-              className={styles.chip}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.55 + i * 0.05, type: 'spring', stiffness: 200, damping: 20 }}
-            >
+        <ul className={styles.chips} aria-label={t({ es: 'Tecnologías', en: 'Technologies' })}>
+          {chips.map((chip, i) => (
+            <li key={chip} className={styles.chip} style={{ '--c': i }}>
               {chip}
-            </motion.span>
+            </li>
           ))}
-        </motion.div>
+        </ul>
 
-        <motion.div variants={fadeUp} className={styles.scrollHint} aria-hidden="true">
+        <div className={`${styles.scrollHint} ${styles.fadeUp}`} style={{ '--d': 6 }} aria-hidden="true">
           <div className={styles.scrollLine} />
-          <span>{ui.hero.scrollHint}</span>
-        </motion.div>
-      </motion.div>
+          <span>{t(hero.scroll)}</span>
+        </div>
+      </div>
     </section>
   );
 }

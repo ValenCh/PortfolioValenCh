@@ -1,0 +1,289 @@
+{
+  "projects/agentes/ilustracion": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 810
+  },
+  "projects/agentes/terminal-ciclo": {
+    "widths": [
+      640,
+      1024,
+      1344
+    ],
+    "width": 1344,
+    "height": 756
+  },
+  "projects/automotores/inicio-escritorio": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 900
+  },
+  "projects/automotores/inicio-movil": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/diseno-actividad": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/diseno-analisis": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/diseno-auditoria-pasiva": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/diseno-red": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/diseno-riesgo-critico": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/omninode/inicio-riesgo-alto": {
+    "widths": [
+      360,
+      540,
+      720
+    ],
+    "width": 720,
+    "height": 1560
+  },
+  "projects/omninode/inicio-riesgo-medio": {
+    "widths": [
+      360,
+      540,
+      720
+    ],
+    "width": 720,
+    "height": 1560
+  },
+  "projects/portfolio/inicio-escritorio": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 900
+  },
+  "projects/portfolio/inicio-movil": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/portfolio/skills-escritorio": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 900
+  },
+  "projects/portfolio/sobre-mi-escritorio": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 900
+  },
+  "projects/qubitor/dashboard-escritorio": {
+    "widths": [
+      640,
+      1024,
+      1440
+    ],
+    "width": 1440,
+    "height": 691
+  },
+  "projects/qubitor/resultado-movil": {
+    "widths": [
+      360,
+      375
+    ],
+    "width": 375,
+    "height": 821
+  },
+  "projects/remiseria/admin-carga-manual": {
+    "widths": [
+      640,
+      1024,
+      1600
+    ],
+    "width": 1600,
+    "height": 1075
+  },
+  "projects/remiseria/admin-conductores": {
+    "widths": [
+      640,
+      1024,
+      1600
+    ],
+    "width": 1600,
+    "height": 1075
+  },
+  "projects/remiseria/admin-panel": {
+    "widths": [
+      640,
+      1024,
+      1600
+    ],
+    "width": 1600,
+    "height": 1075
+  },
+  "projects/remiseria/admin-reportes": {
+    "widths": [
+      640,
+      1024,
+      1600
+    ],
+    "width": 1600,
+    "height": 1075
+  },
+  "projects/remiseria/admin-tarifas": {
+    "widths": [
+      640,
+      1024,
+      1600
+    ],
+    "width": 1600,
+    "height": 1075
+  },
+  "projects/remiseria/conductor-cobro": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/conductor-en-curso": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/conductor-notificacion": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/conductor-tablero": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/pasajero-calificar": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/pasajero-chat": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/pasajero-confirmar": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/pasajero-seguimiento": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "projects/remiseria/pasajero-solicitar": {
+    "widths": [
+      360,
+      540,
+      780
+    ],
+    "width": 780,
+    "height": 1688
+  },
+  "statue/busto": {
+    "widths": [
+      640,
+      960,
+      1262
+    ],
+    "width": 1262,
+    "height": 1038
+  }
+}
