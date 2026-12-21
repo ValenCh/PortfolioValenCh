@@ -6,8 +6,6 @@ export default {
   slug: 'omninode',
   order: 2,
   year: '2026',
-  // En desarrollo: se muestra con candado y sin caso de estudio.
-  locked: true,
   kind: 'personal',
   title: 'OmniNode',
   theme: { accent: '#aebcff', glow: 'rgba(174, 188, 255, 0.22)' },

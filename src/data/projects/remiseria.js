@@ -10,8 +10,6 @@ export default {
   slug: 'remiseria',
   order: 1,
   year: '2026',
-  // En desarrollo: se muestra con candado y sin caso de estudio.
-  locked: true,
   kind: 'team',
   title: { es: 'App de remisería', en: 'Car service dispatch app' },
   theme: { accent: '#ff6b5e', glow: 'rgba(255, 107, 94, 0.2)' },
