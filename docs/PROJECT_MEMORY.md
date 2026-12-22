@@ -8,7 +8,7 @@
 | Rama inspeccionada | `cvV3` (upstream configurado: `origin/main`) |
 | Commits del rediseño | `6a27805` Sobre mí · `b425576` Proyectos · `1bc90b7` Skills · `128e8f2` responsive de Contacto/Experiencia; después, el commit de README, `.gitignore` y esta memoria (2026-12-08). Base anterior: `8a88b94` (2026-12-06). Contenido y proyectos (2026-12-10): `3529e44` perfil · `06fc689` proyectos (Qubitor, agente, mockups, portadas) · `65d04fc` docs |
 | Estado del árbol | Todo confirmado en `cvV3` (árbol limpio al 2026-12-10, salvo esta actualización de la memoria). Stash conservado: `v3-cianotipo (propuesta descartada)` |
-| Producción | `origin/main` está en `22df12f` (v2). La V3 **no está publicada**: `cvV3` va 19 commits por delante de `origin/main` (2026-12-10) y no se hizo push: **el push lo hace solo el autor**, Claude nunca (según `git branch -vv`). El sitio en línea no se revisó en esta auditoría |
+| Producción | `origin/main` en `fafdef6` (merge de la V3). Publicada en https://portfoliovalench.web.app el 2026-12-21; desde entonces cada push a `main` se publica con GitHub Actions (requiere los secretos descritos en `.github/workflows/firebase-hosting-merge.yml`). **El push lo hace solo el autor**, Claude nunca |
 | Validaciones al documentar | `npm run lint` sin errores · `npm test` 18/18 · `npm run build` correcto (2026-12-10, en cada commit por separado) |
 
 Las fechas de implementación de cada cambio están en el historial de Git (lo confirmado) o en [ROADMAP.md](ROADMAP.md) (lo pendiente de confirmar).

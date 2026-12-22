@@ -12,7 +12,7 @@ Revisado el 2026-12-08. Antes de "arreglar" algo en Proyectos o Skills, revisar 
 
 | # | Problema | Detalle | Archivos | Estado |
 |---|---|---|---|---|
-| A2 | **V3 no publicada** | Producción = `origin/main` `22df12f` (v2). `cvV3` está 19 commits por delante y sin push (2026-12-10). Solo el autor hace push | Git | Pendiente del autor |
+| A2 | ~~V3 no publicada~~ | Resuelto el 2026-12-21: `cvV3` se integró en `main` (`fafdef6`) y se publicó en https://portfoliovalench.web.app. Firebase rechazaba la regla de headers con `(?!...)` (RE2 no admite lookahead): se reemplazó por `source: "**"` con `no-cache`, y las reglas posteriores de `/assets`, `/media` y `/models` la pisan (verificado con curl) | `firebase.json` | Resuelto |
 | A3 | **Upstream de `cvV3` = `origin/main`** | `git pull` en `cvV3` trae `main`; `git status` compara contra `main`. `git push` a secas lo rechaza Git (`push.default` simple), pero un push mal dirigido podría publicar en `main` | `.git/config` | Decisión del autor |
 | A5 | **Variables `VITE_FIREBASE_*` sin uso en `.env` local** | Heredadas de la v2. El código no las lee y `.env.example` no las incluye | `.env` (local) | Limpieza opcional del autor |
 | A6 | **Contenido personal pendiente** | `personal.cv: null` (no aparece el botón de CV); `links.repo: null` en Automotores; Qubitor tiene una sola imagen. Marcados con `// PENDIENTE:`. Los roles de OmniNode y de la remisería ya están completos (2026-12-08); el agente de trading tiene imágenes desde el 2026-12-10 | `src/data/portfolioData.js`, `src/data/projects/*.js` | Bloqueado: falta información real del autor |

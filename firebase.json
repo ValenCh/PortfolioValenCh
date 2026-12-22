@@ -19,7 +19,7 @@
         ]
       },
       {
-        "regex": "^/(?!assets/|media/|models/).*$",
+        "source": "**",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
