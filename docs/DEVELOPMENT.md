@@ -30,7 +30,7 @@ cp .env.example .env # completar valores (ver Configuración)
 | `npm run preview` | Sirve `dist/` (sin compresión, a diferencia de Firebase) | ejecutado |
 | `npm run lint` | `eslint .` | ejecutado: 0 errores |
 | `npm test` | `node --test`: descubre `**/*.test.js` (hoy `projects/helix.test.js`, 9 tests; `projects/device.test.js`, 4 tests; `skills/constellation.test.js`, 5 tests) | ejecutado: 18/18 (2026-12-10) |
-| `firebase deploy` | Publica `dist/` en Firebase Hosting (`.firebaserc` → `portfoliovalench`) | **no ejecutado**; manual, decisión del autor |
+| `firebase deploy --only hosting` | Publica `dist/` en Firebase Hosting (`.firebaserc` → `portfoliovalench`). Desde el 2026-12-21 lo hace GitHub Actions en cada push a `main` (`.github/workflows/firebase-hosting-merge.yml`) y cada PR tiene vista previa (`firebase-hosting-pull-request.yml`); a mano sigue funcionando | ejecutado: V3 publicada el 2026-12-21 |
 
 ## Configuración
 

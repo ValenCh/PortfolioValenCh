@@ -33,7 +33,6 @@ Prioridad: **Alta** = bloquea publicar o perder trabajo · **Media** = calidad o
 | Tarea | Prioridad | Archivos | Depende de | Hecho cuando |
 |---|---|---|---|---|
 | Commit de la revisión de contenido | **Alta** | `src/`, `index.html`, `public/` | Autorización del autor | Cambios confirmados en `cvV3` |
-| Push y publicación de la V3 | **Alta** | `dist/`, Firebase | Autorización del autor; decidir cómo se integra `cvV3` en `main` | El sitio en línea muestra la V3 |
 | Configurar EmailJS (orígenes, límite, reCAPTCHA en la plantilla) | Media | panel externo | Autor | Un envío de prueba funciona y otro origen es rechazado |
 | Revisar el upstream de `cvV3` | Baja | Git | Autor | `git branch -vv` muestra el upstream elegido |
 | Limpiar `VITE_FIREBASE_*` del `.env` local | Baja | `.env` | Autor | — |
